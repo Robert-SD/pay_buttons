@@ -489,6 +489,12 @@ class _PayButtonSurfaceState extends State<_PayButtonSurface> {
     }
   }
 
+  void _handleActivate(Intent _) {
+    if (widget.isInteractive) {
+      widget.onPressed?.call();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final Color overlayColor;
@@ -509,12 +515,10 @@ class _PayButtonSurfaceState extends State<_PayButtonSurface> {
       mouseCursor: widget.mouseCursor,
       actions: <Type, Action<Intent>>{
         ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (_) {
-            if (widget.isInteractive) {
-              widget.onPressed?.call();
-            }
-            return null;
-          },
+          onInvoke: _handleActivate,
+        ),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+          onInvoke: _handleActivate,
         ),
       },
       onShowHoverHighlight: (hovered) {

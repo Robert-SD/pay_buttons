@@ -251,6 +251,12 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
       expect(activations, 2);
+
+      // Verify ButtonActivateIntent (used by Enter/NumpadEnter on Flutter Web).
+      final primaryContext = focusNode.context!;
+      Actions.invoke(primaryContext, const ButtonActivateIntent());
+      await tester.pump();
+      expect(activations, 3);
     });
 
     testWidgets(

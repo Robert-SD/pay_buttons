@@ -108,7 +108,7 @@ jobs:
           ' CHANGELOG.md > release_notes.md
 
           PRERELEASE_FLAG=""
-          if [[ "$VERSION" == *-* ]]; then
+          if [[ "${VERSION%%+*}" == *-* ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
 
