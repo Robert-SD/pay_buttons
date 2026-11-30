@@ -6,8 +6,16 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   analyze-and-test:
+    name: Analyze, Format & Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -19,14 +27,51 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Install package dependencies
-        run: flutter pub get
+      - name: Install dependencies
+        run: |
+          flutter pub get
+          cd example && flutter pub get
 
       - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed lib test example/lib
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
 
-      - name: Analyze
+      - name: Analyze package & example
         run: flutter analyze
 
-      - name: Run tests
+      - name: Run package tests
         run: flutter test
+
+      - name: Run example tests
+        working-directory: example
+        run: flutter test
+
+      - name: Verify dartdoc (zero warnings)
+        run: |
+          DOC_OUTPUT=$(dart doc --dry-run 2>&1)
+          echo "$DOC_OUTPUT"
+          if ! echo "$DOC_OUTPUT" | grep -q "Found 0 warnings and 0 errors."; then
+            echo "::error::dart doc reported warnings or errors."
+            exit 1
+          fi
+
+      - name: Dry-run pub publish
+        run: dart pub publish --dry-run
+
+  pana:
+    name: Pub.dev Score (pana)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Activate pana
+        run: dart pub global activate pana
+
+      - name: Run pana score check
+        run: dart pub global run pana . --exit-code-threshold 0

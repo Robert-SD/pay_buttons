@@ -1,0 +1,125 @@
+name: Publish to pub.dev
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Release Tag & Quality Gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches pubspec.yaml and CHANGELOG.md
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          TAG_VERSION="${TAG#v}"
+          PUBSPEC_VERSION=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}' | tr -d "'\"")
+
+          echo "Git tag version:  $TAG_VERSION"
+          echo "Pubspec version:  $PUBSPEC_VERSION"
+
+          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
+            echo "::error::Tag version ($TAG_VERSION) does not match pubspec.yaml version ($PUBSPEC_VERSION)."
+            exit 1
+          fi
+
+          if ! awk -v ver="$TAG_VERSION" '
+            $0 == "## " ver || index($0, "## " ver " ") == 1 ||
+            $0 == "## [" ver "]" || index($0, "## [" ver "] ") == 1 { found=1; exit }
+            END { exit !found }
+          ' CHANGELOG.md; then
+            echo "::error::CHANGELOG.md is missing a '## ${TAG_VERSION}' section."
+            exit 1
+          fi
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          flutter pub get
+          cd example && flutter pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
+
+      - name: Analyze package & example
+        run: flutter analyze
+
+      - name: Run package tests
+        run: flutter test
+
+      - name: Run example tests
+        working-directory: example
+        run: flutter test
+
+      - name: Verify dartdoc (zero warnings)
+        run: |
+          DOC_OUTPUT=$(dart doc --dry-run 2>&1)
+          echo "$DOC_OUTPUT"
+          if ! echo "$DOC_OUTPUT" | grep -q "Found 0 warnings and 0 errors."; then
+            echo "::error::dart doc reported warnings or errors."
+            exit 1
+          fi
+
+  publish:
+    name: Publish to pub.dev
+    needs: [verify]
+    permissions:
+      id-token: write # Required for authentication using OIDC
+      contents: read
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+
+  github-release:
+    name: Create GitHub Release
+    needs: [publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract changelog notes and create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+
+          # Extract section under "## <VERSION>" until the next "## " heading
+          awk -v ver="$VERSION" '
+            !found && (
+              $0 == "## " ver || index($0, "## " ver " ") == 1 ||
+              $0 == "## [" ver "]" || index($0, "## [" ver "] ") == 1
+            ) { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release_notes.md
+
+          PRERELEASE_FLAG=""
+          if [[ "$VERSION" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          if [ -s release_notes.md ]; then
+            gh release create "$TAG" \
+              --title "$TAG" \
+              --notes-file release_notes.md \
+              $PRERELEASE_FLAG
+          else
+            gh release create "$TAG" \
+              --title "$TAG" \
+              --generate-notes \
+              $PRERELEASE_FLAG
+          fi
