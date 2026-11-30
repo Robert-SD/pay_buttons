@@ -15,29 +15,56 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify tagged commit is on main
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Tagged commit $(git rev-parse HEAD) is not on main. Releases must be tagged from main."
+            exit 1
+          fi
 
       - name: Verify tag matches pubspec.yaml and CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          TAG_VERSION="${TAG#v}"
-          PUBSPEC_VERSION=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}' | tr -d "'\"")
+          python3 - <<'PY'
+          import os, re, sys
 
-          echo "Git tag version:  $TAG_VERSION"
-          echo "Pubspec version:  $PUBSPEC_VERSION"
+          tag = os.environ["TAG"]
+          tag_version = tag[1:] if tag.startswith("v") else tag
 
-          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
-            echo "::error::Tag version ($TAG_VERSION) does not match pubspec.yaml version ($PUBSPEC_VERSION)."
-            exit 1
-          fi
+          with open("pubspec.yaml", encoding="utf-8") as f:
+              match = re.search(r"^version:\s*['\"]?([^\s'\"]+)", f.read(), re.M)
+          pubspec_version = match.group(1) if match else ""
 
-          if ! awk -v ver="$TAG_VERSION" '
-            $0 == "## " ver || index($0, "## " ver " ") == 1 ||
-            $0 == "## [" ver "]" || index($0, "## [" ver "] ") == 1 { found=1; exit }
-            END { exit !found }
-          ' CHANGELOG.md; then
-            echo "::error::CHANGELOG.md is missing a '## ${TAG_VERSION}' section."
-            exit 1
-          fi
+          print(f"Git tag version:  {tag_version}")
+          print(f"Pubspec version:  {pubspec_version}")
+
+          if tag_version != pubspec_version:
+              print(f"::error::Tag version ({tag_version}) does not match pubspec.yaml version ({pubspec_version}).")
+              sys.exit(1)
+
+          with open("CHANGELOG.md", encoding="utf-8") as f:
+              lines = f.read().splitlines()
+
+          prefixes = (
+              f"## {tag_version}",
+              f"## {tag_version} ",
+              f"## [{tag_version}]",
+              f"## [{tag_version}] ",
+          )
+          has_heading = any(
+              line == prefixes[0] or line.startswith(prefixes[1])
+              or line == prefixes[2] or line.startswith(prefixes[3])
+              for line in lines
+          )
+          if not has_heading:
+              print(f"::error::CHANGELOG.md is missing a '## {tag_version}' section.")
+              sys.exit(1)
+          PY
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -79,6 +106,8 @@ jobs:
       id-token: write # Required for authentication using OIDC
       contents: read
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      environment: pub-dev
 
   github-release:
     name: Create GitHub Release
@@ -93,19 +122,36 @@ jobs:
       - name: Extract changelog notes and create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
           VERSION="${TAG#v}"
 
-          # Extract section under "## <VERSION>" until the next "## " heading
-          awk -v ver="$VERSION" '
-            !found && (
-              $0 == "## " ver || index($0, "## " ver " ") == 1 ||
-              $0 == "## [" ver "]" || index($0, "## [" ver "] ") == 1
-            ) { found=1; next }
-            found && /^## / { exit }
-            found { print }
-          ' CHANGELOG.md > release_notes.md
+          python3 - <<'PY'
+          import os
+
+          tag = os.environ["TAG"]
+          ver = tag[1:] if tag.startswith("v") else tag
+          with open("CHANGELOG.md", encoding="utf-8") as f:
+              lines = f.read().splitlines()
+
+          out, found = [], False
+          for line in lines:
+              if not found and (
+                  line == f"## {ver}" or line.startswith(f"## {ver} ")
+                  or line == f"## [{ver}]" or line.startswith(f"## [{ver}] ")
+              ):
+                  found = True
+                  continue
+              if found and line.startswith("## "):
+                  break
+              if found:
+                  out.append(line)
+
+          with open("release_notes.md", "w", encoding="utf-8") as f:
+              content = "\n".join(out).strip()
+              if content:
+                  f.write(content + "\n")
+          PY
 
           PRERELEASE_FLAG=""
           if [[ "${VERSION%%+*}" == *-* ]]; then
