@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-import '../../base/pay_button.dart';
 import 'paypal_assets.dart';
 import 'paypal_button.dart';
 import 'paypal_color.dart';
@@ -8,6 +7,7 @@ import 'paypal_shape.dart';
 
 /// A specialized PayPal button preconfigured for Pay Later funding.
 class PayPalPayLaterButton extends PayPalButton {
+  /// Creates a PayPal Pay Later payment button.
   const PayPalPayLaterButton({
     super.key,
     required super.onPressed,
@@ -18,7 +18,13 @@ class PayPalPayLaterButton extends PayPalButton {
     super.height = 48.0,
     super.borderRadius,
     super.margin,
+    super.padding,
     super.elevation,
+    super.brightness,
+    super.focusNode,
+    super.autofocus,
+    super.mouseCursor,
+    super.loadingIndicator,
     super.semanticLabel,
     super.variant,
     super.textPosition,
@@ -55,45 +61,6 @@ class PayPalPayLaterButton extends PayPalButton {
   }
 
   @override
-  Widget buildFullContent(BuildContext context) {
-    if (text == null || text!.isEmpty) {
-      return buildMediumContent(context);
-    }
-
-    final logo = super.buildMediumContent(context);
-    final colors = resolveColors(context);
-    final brightness = Theme.of(context).brightness;
-    final effectiveTextColor = isInteractive
-        ? colors.textColor
-        : colors.effectiveDisabledTextColor(brightness);
-    final effectiveTextStyle = resolveTextStyle(
-      textColor: effectiveTextColor,
-      fontSize: labelFontSize,
-      fontWeight: labelFontWeight,
-      letterSpacing: labelLetterSpacing,
-      defaultFontFamilyFallback: defaultFontFamilyFallback,
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final textLabel = Text(
-          text!,
-          style: effectiveTextStyle,
-          overflow: TextOverflow.ellipsis,
-        );
-
-        final Widget textWidget = constraints.hasBoundedWidth
-            ? Flexible(child: textLabel)
-            : textLabel;
-
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: textPosition == PayButtonTextPosition.trailing
-              ? [logo, SizedBox(width: textGap), textWidget]
-              : [textWidget, SizedBox(width: textGap), logo],
-        );
-      },
-    );
-  }
+  Widget buildFullLogo(BuildContext context) =>
+      super.buildMediumContent(context);
 }

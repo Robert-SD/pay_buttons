@@ -8,6 +8,7 @@ export 'src/base/brand_pay_button.dart';
 export 'src/base/pay_button.dart';
 export 'src/base/pay_button_colors.dart';
 export 'src/base/pay_button_fonts.dart';
+export 'src/base/pay_button_loading_indicator.dart';
 export 'src/base/pay_button_shape.dart';
 export 'src/base/pay_button_variant.dart';
 

@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pay_buttons/pay_buttons.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   group('PayButtonVariant & PayButtonTextPosition Across All Providers', () {
@@ -10,43 +12,31 @@ void main() {
       (tester) async {
         // Compact
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PayPalButton(
-                onPressed: () {},
-                variant: PayButtonVariant.compact,
-              ),
-            ),
-          ),
+          wrapTestApp(PayPalButton(
+            onPressed: () {},
+            variant: PayButtonVariant.compact,
+          )),
         );
         // Compact renders only the monogram SVG
         expect(find.byType(SvgPicture), findsOneWidget);
 
         // Medium renders monogram + wordmark SVGs
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PayPalButton(
-                onPressed: () {},
-                variant: PayButtonVariant.medium,
-              ),
-            ),
-          ),
+          wrapTestApp(PayPalButton(
+            onPressed: () {},
+            variant: PayButtonVariant.medium,
+          )),
         );
         expect(find.byType(SvgPicture), findsNWidgets(2));
 
         // Full with leading text
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PayPalButton(
-                onPressed: () {},
-                variant: PayButtonVariant.full,
-                text: 'Pay with',
-                textPosition: PayButtonTextPosition.leading,
-              ),
-            ),
-          ),
+          wrapTestApp(PayPalButton(
+            onPressed: () {},
+            variant: PayButtonVariant.full,
+            text: 'Pay with',
+            textPosition: PayButtonTextPosition.leading,
+          )),
         );
         expect(find.text('Pay with'), findsOneWidget);
         expect(find.byType(SvgPicture), findsNWidgets(2));
@@ -58,28 +48,20 @@ void main() {
       (tester) async {
         // Compact
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: AfterpayButton(
-                onPressed: () {},
-                variant: PayButtonVariant.compact,
-              ),
-            ),
-          ),
+          wrapTestApp(AfterpayButton(
+            onPressed: () {},
+            variant: PayButtonVariant.compact,
+          )),
         );
         expect(find.byType(SvgPicture), findsOneWidget);
 
         // Full
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: AfterpayButton(
-                onPressed: () {},
-                variant: PayButtonVariant.full,
-                text: 'Buy now with',
-              ),
-            ),
-          ),
+          wrapTestApp(AfterpayButton(
+            onPressed: () {},
+            variant: PayButtonVariant.full,
+            text: 'Buy now with',
+          )),
         );
         expect(find.text('Buy now with'), findsOneWidget);
       },
@@ -106,36 +88,28 @@ void main() {
         ];
 
         for (final btn in regionalButtons) {
-          await tester.pumpWidget(MaterialApp(home: Scaffold(body: btn)));
+          await tester.pumpWidget(wrapTestApp(btn));
           expect(find.byType(SvgPicture), findsOneWidget);
         }
 
         // Check text positioning leading vs trailing on Wero
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: WeroButton(
-                onPressed: () {},
-                text: 'Pay with',
-                textPosition: PayButtonTextPosition.leading,
-                variant: PayButtonVariant.full,
-              ),
-            ),
-          ),
+          wrapTestApp(WeroButton(
+            onPressed: () {},
+            text: 'Pay with',
+            textPosition: PayButtonTextPosition.leading,
+            variant: PayButtonVariant.full,
+          )),
         );
         expect(find.text('Pay with'), findsOneWidget);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: BizumButton(
-                onPressed: () {},
-                text: 'Pay with',
-                textPosition: PayButtonTextPosition.trailing,
-                variant: PayButtonVariant.full,
-              ),
-            ),
-          ),
+          wrapTestApp(BizumButton(
+            onPressed: () {},
+            text: 'Pay with',
+            textPosition: PayButtonTextPosition.trailing,
+            variant: PayButtonVariant.full,
+          )),
         );
         expect(find.text('Pay with'), findsOneWidget);
       },
@@ -146,107 +120,75 @@ void main() {
       (tester) async {
         // Alipay
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: AlipayButton(
-                onPressed: () {},
-                variant: PayButtonVariant.compact,
-              ),
-            ),
-          ),
+          wrapTestApp(AlipayButton(
+            onPressed: () {},
+            variant: PayButtonVariant.compact,
+          )),
         );
         expect(find.byType(SvgPicture), findsOneWidget);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: AlipayButton(
-                onPressed: () {},
-                variant: PayButtonVariant.full,
-                text: 'Pay with',
-                textPosition: PayButtonTextPosition.leading,
-              ),
-            ),
-          ),
+          wrapTestApp(AlipayButton(
+            onPressed: () {},
+            variant: PayButtonVariant.full,
+            text: 'Pay with',
+            textPosition: PayButtonTextPosition.leading,
+          )),
         );
         expect(find.text('Pay with'), findsOneWidget);
 
         // WeChat Pay
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: WeChatPayButton(
-                onPressed: () {},
-                variant: PayButtonVariant.compact,
-              ),
-            ),
-          ),
+          wrapTestApp(WeChatPayButton(
+            onPressed: () {},
+            variant: PayButtonVariant.compact,
+          )),
         );
         expect(find.byType(SvgPicture), findsOneWidget);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: WeChatPayButton(
-                onPressed: () {},
-                variant: PayButtonVariant.full,
-                text: 'Pay with',
-                textPosition: PayButtonTextPosition.trailing,
-              ),
-            ),
-          ),
+          wrapTestApp(WeChatPayButton(
+            onPressed: () {},
+            variant: PayButtonVariant.full,
+            text: 'Pay with',
+            textPosition: PayButtonTextPosition.trailing,
+          )),
         );
         expect(find.text('Pay with'), findsOneWidget);
 
         // PayNow
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PayNowButton(
-                onPressed: () {},
-                variant: PayButtonVariant.compact,
-              ),
-            ),
-          ),
+          wrapTestApp(PayNowButton(
+            onPressed: () {},
+            variant: PayButtonVariant.compact,
+          )),
         );
         expect(find.byType(SvgPicture), findsOneWidget);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PayNowButton(
-                onPressed: () {},
-                variant: PayButtonVariant.full,
-                text: 'Pay with',
-              ),
-            ),
-          ),
+          wrapTestApp(PayNowButton(
+            onPressed: () {},
+            variant: PayButtonVariant.full,
+            text: 'Pay with',
+          )),
         );
         expect(find.text('Pay with'), findsOneWidget);
 
         // PromptPay
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PromptPayButton(
-                onPressed: () {},
-                variant: PayButtonVariant.compact,
-              ),
-            ),
-          ),
+          wrapTestApp(PromptPayButton(
+            onPressed: () {},
+            variant: PayButtonVariant.compact,
+          )),
         );
         expect(find.byType(SvgPicture), findsOneWidget);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PromptPayButton(
-                onPressed: () {},
-                variant: PayButtonVariant.full,
-                text: 'Pay with',
-              ),
-            ),
-          ),
+          wrapTestApp(PromptPayButton(
+            onPressed: () {},
+            variant: PayButtonVariant.full,
+            text: 'Pay with',
+          )),
         );
         expect(find.text('Pay with'), findsOneWidget);
       },
@@ -257,51 +199,39 @@ void main() {
     ) async {
       // PayPal at width 60dp collapses to compact
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: PayPalButton(
-                width: 60,
-                text: 'Buy with',
-                onPressed: () {},
-              ),
-            ),
+        wrapTestApp(Center(
+          child: PayPalButton(
+            width: 60,
+            text: 'Buy with',
+            onPressed: () {},
           ),
-        ),
+        )),
       );
       expect(find.text('Buy with'), findsNothing);
       expect(find.byType(SvgPicture), findsOneWidget);
 
       // PayPal at width 140dp collapses to medium (logo only, no text)
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: PayPalButton(
-                width: 140,
-                text: 'Buy with',
-                onPressed: () {},
-              ),
-            ),
+        wrapTestApp(Center(
+          child: PayPalButton(
+            width: 140,
+            text: 'Buy with',
+            onPressed: () {},
           ),
-        ),
+        )),
       );
       expect(find.text('Buy with'), findsNothing);
       expect(find.byType(SvgPicture), findsNWidgets(2));
 
       // PayPal at width 250dp displays full variant with text
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: PayPalButton(
-                width: 250,
-                text: 'Buy with',
-                onPressed: () {},
-              ),
-            ),
+        wrapTestApp(Center(
+          child: PayPalButton(
+            width: 250,
+            text: 'Buy with',
+            onPressed: () {},
           ),
-        ),
+        )),
       );
       expect(find.text('Buy with'), findsOneWidget);
       expect(find.byType(SvgPicture), findsNWidgets(2));

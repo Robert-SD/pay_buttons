@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../base/pay_button.dart';
 import '../../base/pay_button_fonts.dart';
@@ -12,6 +12,7 @@ import 'afterpay_shape.dart';
 /// Designed following Afterpay/Clearpay brand guidelines.
 /// Rendered in pure Flutter using vector graphics with full accessibility semantics.
 class AfterpayButton extends BrandPayButton<AfterpayColor> {
+  /// Creates an Afterpay / Clearpay payment button.
   const AfterpayButton({
     super.key,
     required super.onPressed,
@@ -25,7 +26,13 @@ class AfterpayButton extends BrandPayButton<AfterpayColor> {
     super.height = 48.0,
     super.borderRadius,
     super.margin,
+    super.padding,
     super.elevation,
+    super.brightness,
+    super.focusNode,
+    super.autofocus,
+    super.mouseCursor,
+    super.loadingIndicator,
     super.semanticLabel,
     super.variant = PayButtonVariant.responsive,
     super.textPosition = PayButtonTextPosition.leading,

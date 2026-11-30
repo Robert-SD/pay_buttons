@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Resolved color palette for a payment button.
 class PayButtonColors {
+  /// Creates a color palette for a payment button.
   const PayButtonColors({
     required this.backgroundColor,
     Color? progressColor,

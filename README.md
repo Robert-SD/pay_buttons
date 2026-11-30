@@ -1,6 +1,8 @@
 # pay_buttons
 
-[![pub package](https://img.shields.io/badge/pub-v0.1.0-blue.svg)](https://pub.dev)
+[![pub package](https://img.shields.io/pub/v/pay_buttons.svg)](https://pub.dev/packages/pay_buttons)
+[![pub points](https://img.shields.io/pub/points/pay_buttons)](https://pub.dev/packages/pay_buttons/score)
+[![CI](https://github.com/Robert-SD/pay_buttons/actions/workflows/ci.yml/badge.svg)](https://github.com/Robert-SD/pay_buttons/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Robert-SD/pay_buttons/blob/main/LICENSE)
 [![Live Web Demo](https://img.shields.io/badge/demo-live%20web-blue?logo=googlechrome&style=flat-square)](https://robert-sd.github.io/pay_buttons/)
 
@@ -61,7 +63,8 @@ and adherence to standard merchant checkout specifications.
 * **Responsive layouts**: Seamless collapse between full, medium, and compact button variants based
   on available container width.
 * **Interactive UI states**: Built-in loading spinners (`isLoading`), disabled styling (`enabled`),
-  and Material splash effects.
+  smooth hover/focus/press feedback, and keyboard activation — with zero Material or Cupertino
+  dependencies.
 * **Accessibility**: Proper WCAG 2.1 touch target heights (48dp default) and screen-reader
   semantics.
 

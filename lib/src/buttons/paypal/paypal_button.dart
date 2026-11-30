@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../base/pay_button.dart';
 import '../../base/pay_button_fonts.dart';
@@ -11,6 +11,7 @@ import 'paypal_shape.dart';
 /// Designed following [PayPal Brand Guidelines](https://developer.paypal.com/docs/checkout/standard/customize/button-style/).
 /// Fully rendered in pure Flutter using vector graphics without any native SDK dependencies.
 class PayPalButton extends BrandPayButton<PayPalColor> {
+  /// Creates a PayPal payment button.
   const PayPalButton({
     super.key,
     required super.onPressed,
@@ -24,7 +25,13 @@ class PayPalButton extends BrandPayButton<PayPalColor> {
     super.height = 48.0,
     super.borderRadius,
     super.margin,
+    super.padding,
     super.elevation,
+    super.brightness,
+    super.focusNode,
+    super.autofocus,
+    super.mouseCursor,
+    super.loadingIndicator,
     super.semanticLabel,
     super.variant = PayButtonVariant.responsive,
     super.textPosition = PayButtonTextPosition.trailing,

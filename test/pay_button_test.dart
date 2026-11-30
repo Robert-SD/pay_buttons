@@ -1,6 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pay_buttons/pay_buttons.dart';
+
+import 'test_helpers.dart';
+
+const Color _testBlue = Color(0xFF2196F3);
+const Color _testWhite = Color(0xFFFFFFFF);
+const Color _testBlack = Color(0xFF000000);
+const Color _testPurple = Color(0xFF9C27B0);
 
 class _TestPayButton extends PayButton {
   const _TestPayButton({
@@ -11,6 +19,11 @@ class _TestPayButton extends PayButton {
     super.fontFamilyFallback,
     super.isLoading,
     super.enabled,
+    super.brightness,
+    super.focusNode,
+    super.autofocus,
+    super.mouseCursor,
+    super.loadingIndicator,
     super.semanticLabel,
   });
 
@@ -22,8 +35,8 @@ class _TestPayButton extends PayButton {
   @override
   PayButtonColors resolveColors(BuildContext context) {
     return const PayButtonColors(
-      backgroundColor: Colors.blue,
-      progressColor: Colors.white,
+      backgroundColor: _testBlue,
+      progressColor: _testWhite,
     );
   }
 
@@ -48,17 +61,19 @@ class _TestFullPayButton extends PayButton {
   const _TestFullPayButton({
     required super.onPressed,
     super.text,
+    super.padding,
     super.variant = PayButtonVariant.responsive,
   });
 
   @override
-  Widget buildMediumContent(BuildContext context) => const Icon(Icons.payment);
+  Widget buildMediumContent(BuildContext context) =>
+      const SizedBox(width: 24, height: 24);
 
   @override
   PayButtonColors resolveColors(BuildContext context) {
     return const PayButtonColors(
-      backgroundColor: Colors.blue,
-      progressColor: Colors.white,
+      backgroundColor: _testBlue,
+      progressColor: _testWhite,
     );
   }
 }
@@ -75,16 +90,15 @@ class _TestCustomDisabledPayButton extends PayButton {
   @override
   PayButtonColors resolveColors(BuildContext context) {
     return const PayButtonColors(
-      backgroundColor: Colors.blue,
+      backgroundColor: _testBlue,
       disabledBackgroundColor: Color(0xFFE2E2E2),
     );
   }
 }
 
 enum _TestBrandColor implements BrandColor {
-  light(
-      PayButtonColors(backgroundColor: Colors.white, textColor: Colors.black)),
-  dark(PayButtonColors(backgroundColor: Colors.black, textColor: Colors.white));
+  light(PayButtonColors(backgroundColor: _testWhite, textColor: _testBlack)),
+  dark(PayButtonColors(backgroundColor: _testBlack, textColor: _testWhite));
 
   const _TestBrandColor(this.palette);
 
@@ -96,6 +110,7 @@ class _TestBrandPayButton extends BrandPayButton<_TestBrandColor> {
   const _TestBrandPayButton({
     required super.onPressed,
     super.color,
+    super.brightness,
     super.semanticLabel,
   });
 
@@ -121,18 +136,16 @@ void main() {
       var tapped = false;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: _TestPayButton(
-              onPressed: () => tapped = true,
-              semanticLabel: 'Test Pay Button',
-            ),
+        wrapTestApp(
+          _TestPayButton(
+            onPressed: () => tapped = true,
+            semanticLabel: 'Test Pay Button',
           ),
         ),
       );
 
       expect(find.text('Test Pay'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(PayButtonLoadingIndicator), findsNothing);
 
       await tester.tap(find.byType(_TestPayButton));
       await tester.pumpAndSettle();
@@ -146,12 +159,10 @@ void main() {
       var tapped = false;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: _TestPayButton(
-              onPressed: () => tapped = true,
-              enabled: false,
-            ),
+        wrapTestApp(
+          _TestPayButton(
+            onPressed: () => tapped = true,
+            enabled: false,
           ),
         ),
       );
@@ -163,23 +174,31 @@ void main() {
     });
 
     testWidgets(
-      'shows CircularProgressIndicator and disables tap when isLoading is true',
+      'shows PayButtonLoadingIndicator, sets liveRegion, and disables tap when isLoading is true',
       (tester) async {
         var tapped = false;
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: _TestPayButton(
-                onPressed: () => tapped = true,
-                isLoading: true,
-              ),
+          wrapTestApp(
+            _TestPayButton(
+              onPressed: () => tapped = true,
+              isLoading: true,
             ),
           ),
         );
 
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.byType(PayButtonLoadingIndicator), findsOneWidget);
         expect(find.text('Test Pay'), findsNothing);
+
+        final outerSemantics = tester.widget<Semantics>(
+          find
+              .descendant(
+                of: find.byType(_TestPayButton),
+                matching: find.byType(Semantics),
+              )
+              .first,
+        );
+        expect(outerSemantics.properties.liveRegion, isTrue);
 
         await tester.tap(find.byType(_TestPayButton));
         await tester.pump();
@@ -188,14 +207,160 @@ void main() {
       },
     );
 
+    testWidgets('renders custom loadingIndicator when provided', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrapTestApp(
+          _TestPayButton(
+            onPressed: () {},
+            isLoading: true,
+            loadingIndicator: const Text('Processing...'),
+          ),
+        ),
+      );
+
+      expect(find.text('Processing...'), findsOneWidget);
+      expect(find.byType(PayButtonLoadingIndicator), findsNothing);
+    });
+
+    testWidgets('supports keyboard focus and Space/Enter activation', (
+      tester,
+    ) async {
+      var activations = 0;
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+
+      await tester.pumpWidget(
+        wrapTestApp(
+          _TestPayButton(
+            onPressed: () => activations++,
+            focusNode: focusNode,
+            autofocus: true,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(focusNode.hasFocus, isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(activations, 1);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(activations, 2);
+
+      // Verify ButtonActivateIntent (used by Enter/NumpadEnter on Flutter Web).
+      final primaryContext = focusNode.context!;
+      Actions.invoke(primaryContext, const ButtonActivateIntent());
+      await tester.pump();
+      expect(activations, 3);
+    });
+
+    testWidgets(
+        'sets click mouseCursor when interactive and basic when disabled',
+        (tester) async {
+      await tester.pumpWidget(
+        wrapTestApp(_TestPayButton(onPressed: () {})),
+      );
+
+      var detector = tester.widget<FocusableActionDetector>(
+        find.descendant(
+          of: find.byType(_TestPayButton),
+          matching: find.byType(FocusableActionDetector),
+        ),
+      );
+      expect(detector.mouseCursor, SystemMouseCursors.click);
+
+      await tester.pumpWidget(
+        wrapTestApp(_TestPayButton(onPressed: () {}, enabled: false)),
+      );
+
+      detector = tester.widget<FocusableActionDetector>(
+        find.descendant(
+          of: find.byType(_TestPayButton),
+          matching: find.byType(FocusableActionDetector),
+        ),
+      );
+      expect(detector.mouseCursor, SystemMouseCursors.basic);
+
+      await tester.pumpWidget(
+        wrapTestApp(
+          _TestPayButton(
+            onPressed: () {},
+            mouseCursor: SystemMouseCursors.grab,
+          ),
+        ),
+      );
+
+      detector = tester.widget<FocusableActionDetector>(
+        find.descendant(
+          of: find.byType(_TestPayButton),
+          matching: find.byType(FocusableActionDetector),
+        ),
+      );
+      expect(detector.mouseCursor, SystemMouseCursors.grab);
+    });
+
+    testWidgets(
+        'applies default and custom inner padding around button content',
+        (tester) async {
+      await tester.pumpWidget(
+        wrapTestApp(
+          _TestFullPayButton(
+            text: 'Pay Now',
+            variant: PayButtonVariant.full,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      var paddingWidget = tester.widget<Padding>(
+        find
+            .ancestor(
+              of: find.text('Pay Now'),
+              matching: find.byType(Padding),
+            )
+            .first,
+      );
+      expect(
+        paddingWidget.padding,
+        const EdgeInsets.symmetric(horizontal: 12.0),
+      );
+
+      await tester.pumpWidget(
+        wrapTestApp(
+          _TestFullPayButton(
+            text: 'Pay Now',
+            variant: PayButtonVariant.full,
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      paddingWidget = tester.widget<Padding>(
+        find
+            .ancestor(
+              of: find.text('Pay Now'),
+              matching: find.byType(Padding),
+            )
+            .first,
+      );
+      expect(
+        paddingWidget.padding,
+        const EdgeInsets.symmetric(horizontal: 24.0),
+      );
+    });
+
     testWidgets('renders semantics with label', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: _TestPayButton(
-              onPressed: () {},
-              semanticLabel: 'Custom Semantic Label',
-            ),
+        wrapTestApp(
+          _TestPayButton(
+            onPressed: () {},
+            semanticLabel: 'Custom Semantic Label',
           ),
         ),
       );
@@ -210,19 +375,19 @@ void main() {
       final button = _TestPayButton(
         onPressed: () {},
         text: 'Checkout',
-        textStyle: const TextStyle(letterSpacing: 1.5, color: Colors.purple),
+        textStyle: const TextStyle(letterSpacing: 1.5, color: _testPurple),
         fontFamily: 'MyBrandFont',
         fontFamilyFallback: const ['BackupFont1', 'BackupFont2'],
       );
 
       final resolved = button.testResolveTextStyle(
-        textColor: Colors.black,
+        textColor: _testBlack,
         fontSize: 16.0,
         fontWeight: FontWeight.bold,
         defaultFontFamilyFallback: const ['DefaultFallback'],
       );
 
-      expect(resolved.color, Colors.purple);
+      expect(resolved.color, _testPurple);
       expect(resolved.fontSize, 16.0);
       expect(resolved.fontWeight, FontWeight.bold);
       expect(resolved.letterSpacing, 1.5);
@@ -246,13 +411,11 @@ void main() {
       'buildFullContent renders inside unbounded Row without RenderFlex crash',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Row(
-                children: [
-                  _TestFullPayButton(text: 'Pay Now', onPressed: () {}),
-                ],
-              ),
+          wrapTestApp(
+            Row(
+              children: [
+                _TestFullPayButton(text: 'Pay Now', onPressed: () {}),
+              ],
             ),
           ),
         );
@@ -266,20 +429,18 @@ void main() {
       'buildFullContent with explicit variant full renders inside unbounded horizontal ListView',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SizedBox(
-                height: 100,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _TestFullPayButton(
-                      text: 'Pay With Card',
-                      variant: PayButtonVariant.full,
-                      onPressed: () {},
-                    ),
-                  ],
-                ),
+          wrapTestApp(
+            SizedBox(
+              height: 100,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _TestFullPayButton(
+                    text: 'Pay With Card',
+                    variant: PayButtonVariant.full,
+                    onPressed: () {},
+                  ),
+                ],
               ),
             ),
           ),
@@ -291,117 +452,110 @@ void main() {
     );
 
     testWidgets(
-        'Semantics specifies excludeSemantics: true to avoid double announcement',
-        (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: _TestPayButton(
+      'Semantics specifies excludeSemantics: true to avoid double announcement',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(
+            _TestPayButton(
               onPressed: () {},
               semanticLabel: 'Pay with Test',
             ),
           ),
-        ),
-      );
+        );
 
-      final semanticsFinder = find.descendant(
-        of: find.byType(_TestPayButton),
-        matching: find.byType(Semantics),
-      );
-      expect(semanticsFinder, findsWidgets);
+        final semanticsFinder = find.descendant(
+          of: find.byType(_TestPayButton),
+          matching: find.byType(Semantics),
+        );
+        expect(semanticsFinder, findsWidgets);
 
-      final outerSemantics = tester.widget<Semantics>(semanticsFinder.first);
-      expect(outerSemantics.properties.label, 'Pay with Test');
-      expect(outerSemantics.properties.button, isTrue);
-      expect(outerSemantics.properties.enabled, isTrue);
-      expect(outerSemantics.excludeSemantics, isTrue);
-    });
+        final outerSemantics = tester.widget<Semantics>(semanticsFinder.first);
+        expect(outerSemantics.properties.label, 'Pay with Test');
+        expect(outerSemantics.properties.button, isTrue);
+        expect(outerSemantics.properties.enabled, isTrue);
+        expect(outerSemantics.excludeSemantics, isTrue);
+      },
+    );
 
     testWidgets(
-        'disabled button wraps content in 0.38 opacity and uses disabled colors',
-        (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.light(),
-          home: Scaffold(
-            body: _TestPayButton(
+      'disabled button wraps content in 0.38 opacity and uses disabled colors',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(
+            _TestPayButton(
               onPressed: () {},
               enabled: false,
             ),
           ),
-        ),
-      );
+        );
 
-      // Verify Opacity widget with 0.38
-      final opacityFinder = find.descendant(
-        of: find.byType(_TestPayButton),
-        matching: find.byType(Opacity),
-      );
-      expect(opacityFinder, findsOneWidget);
-      final opacityWidget = tester.widget<Opacity>(opacityFinder);
-      expect(opacityWidget.opacity, 0.38);
-
-      // Verify Material disabled background color in light mode
-      final material = tester.widget<Material>(
-        find.descendant(
+        // Verify Opacity widget with 0.38
+        final opacityFinder = find.descendant(
           of: find.byType(_TestPayButton),
-          matching: find.byType(Material),
-        ),
-      );
-      expect(material.color, const Color(0xFFE2E2E2));
-    });
+          matching: find.byType(Opacity),
+        );
+        expect(opacityFinder, findsOneWidget);
+        final opacityWidget = tester.widget<Opacity>(opacityFinder);
+        expect(opacityWidget.opacity, 0.38);
+
+        // Verify surface disabled background color in light mode
+        final surface = findButtonSurface(tester, _TestPayButton);
+        expect(surface.color, const Color(0xFFE2E2E2));
+      },
+    );
 
     testWidgets(
-        'disabled button uses dark disabled background color in dark theme', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          home: Scaffold(
-            body: _TestPayButton(
+      'disabled button uses dark disabled background color in dark brightness',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(
+            _TestPayButton(
               onPressed: () {},
               enabled: false,
             ),
+            brightness: Brightness.dark,
           ),
-        ),
-      );
+        );
 
-      final material = tester.widget<Material>(
-        find.descendant(
-          of: find.byType(_TestPayButton),
-          matching: find.byType(Material),
-        ),
-      );
-      expect(material.color, const Color(0xFF2C2C2E));
-    });
+        final surface = findButtonSurface(tester, _TestPayButton);
+        expect(surface.color, const Color(0xFF2C2C2E));
+      },
+    );
+
+    testWidgets(
+      'explicit brightness parameter overrides platform brightness',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(
+            _TestPayButton(
+              onPressed: () {},
+              enabled: false,
+              brightness: Brightness.dark,
+            ),
+            brightness: Brightness.light,
+          ),
+        );
+
+        final surface = findButtonSurface(tester, _TestPayButton);
+        expect(surface.color, const Color(0xFF2C2C2E));
+      },
+    );
 
     testWidgets(
       'explicit disabledBackgroundColor is not overridden in dark mode',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData.dark(),
-            home: Scaffold(
-              body: _TestCustomDisabledPayButton(
-                onPressed: () {},
-                enabled: false,
-              ),
+          wrapTestApp(
+            _TestCustomDisabledPayButton(
+              onPressed: () {},
+              enabled: false,
             ),
+            brightness: Brightness.dark,
           ),
         );
 
-        final material = tester.widget<Material>(
-          find.descendant(
-            of: find.byType(_TestCustomDisabledPayButton),
-            matching: find.byType(Material),
-          ),
-        );
-        expect(material.color, const Color(0xFFE2E2E2));
+        final surface = findButtonSurface(tester, _TestCustomDisabledPayButton);
+        expect(surface.color, const Color(0xFFE2E2E2));
       },
     );
 
@@ -433,7 +587,7 @@ void main() {
 
   group('PayButtonColors Brightness Resolution', () {
     test('derives dark and light mode defaults when fields are null', () {
-      const colors = PayButtonColors(backgroundColor: Colors.blue);
+      const colors = PayButtonColors(backgroundColor: _testBlue);
 
       expect(colors.disabledBackgroundColor, isNull);
       expect(colors.disabledTextColor, isNull);
@@ -469,7 +623,7 @@ void main() {
 
     test('preserves explicit disabled colors regardless of brightness', () {
       const colors = PayButtonColors(
-        backgroundColor: Colors.blue,
+        backgroundColor: _testBlue,
         disabledBackgroundColor: Color(0xFFE2E2E2),
         disabledTextColor: Color(0xFF112233),
         disabledProgressColor: Color(0xFF445566),
@@ -498,58 +652,70 @@ void main() {
   group('BrandPayButton & BrandColor Contract', () {
     testWidgets('resolves defaultLightColor in light theme', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.light(),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) {
-                final btn = _TestBrandPayButton(onPressed: () {});
-                expect(btn.effectiveColor(context), _TestBrandColor.light);
-                expect(
-                    btn.resolveColors(context).backgroundColor, Colors.white);
-                return btn;
-              },
-            ),
+        wrapTestApp(
+          Builder(
+            builder: (context) {
+              final btn = _TestBrandPayButton(onPressed: () {});
+              expect(btn.effectiveColor(context), _TestBrandColor.light);
+              expect(btn.resolveColors(context).backgroundColor, _testWhite);
+              return btn;
+            },
           ),
+          brightness: Brightness.light,
         ),
       );
     });
 
     testWidgets('resolves defaultDarkColor in dark theme', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) {
-                final btn = _TestBrandPayButton(onPressed: () {});
-                expect(btn.effectiveColor(context), _TestBrandColor.dark);
-                expect(
-                    btn.resolveColors(context).backgroundColor, Colors.black);
-                return btn;
-              },
-            ),
+        wrapTestApp(
+          Builder(
+            builder: (context) {
+              final btn = _TestBrandPayButton(onPressed: () {});
+              expect(btn.effectiveColor(context), _TestBrandColor.dark);
+              expect(btn.resolveColors(context).backgroundColor, _testBlack);
+              return btn;
+            },
           ),
+          brightness: Brightness.dark,
+        ),
+      );
+    });
+
+    testWidgets('respects explicit brightness override on BrandPayButton', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrapTestApp(
+          Builder(
+            builder: (context) {
+              final btn = _TestBrandPayButton(
+                onPressed: () {},
+                brightness: Brightness.dark,
+              );
+              expect(btn.effectiveColor(context), _TestBrandColor.dark);
+              return btn;
+            },
+          ),
+          brightness: Brightness.light,
         ),
       );
     });
 
     testWidgets('respects explicit color in both themes', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) {
-                final btn = _TestBrandPayButton(
-                  onPressed: () {},
-                  color: _TestBrandColor.light,
-                );
-                expect(btn.effectiveColor(context), _TestBrandColor.light);
-                return btn;
-              },
-            ),
+        wrapTestApp(
+          Builder(
+            builder: (context) {
+              final btn = _TestBrandPayButton(
+                onPressed: () {},
+                color: _TestBrandColor.light,
+              );
+              expect(btn.effectiveColor(context), _TestBrandColor.light);
+              return btn;
+            },
           ),
+          brightness: Brightness.dark,
         ),
       );
     });

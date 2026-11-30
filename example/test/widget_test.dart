@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 import 'package:pay_buttons_example/main.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../base/pay_button.dart';
 import '../../base/pay_button_fonts.dart';
@@ -16,6 +16,7 @@ import 'klarna_shape.dart';
 /// - **84px ≤ Width ≤ 200px**: Displays the full "Klarna." wordmark only.
 /// - **Width < 84px**: Displays the compact "K." monogram with dot.
 class KlarnaButton extends BrandPayButton<KlarnaColor> {
+  /// Creates a Klarna payment button.
   const KlarnaButton({
     super.key,
     required super.onPressed,
@@ -29,7 +30,13 @@ class KlarnaButton extends BrandPayButton<KlarnaColor> {
     super.height = 48.0,
     super.borderRadius,
     super.margin,
+    super.padding,
     super.elevation,
+    super.brightness,
+    super.focusNode,
+    super.autofocus,
+    super.mouseCursor,
+    super.loadingIndicator,
     super.semanticLabel,
     super.variant = PayButtonVariant.responsive,
     super.textPosition = PayButtonTextPosition.trailing,

@@ -5,7 +5,8 @@ description: "Demonstrates how to use the pay_buttons plugin."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 environment:
-  sdk: ^3.6.0
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -16,6 +17,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.12.0
 
   pay_buttons:
     # When depending on this package from a real application you should use:

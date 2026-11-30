@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'pay_button_colors.dart';
+import 'pay_button_loading_indicator.dart';
 import 'pay_button_shape.dart';
 import 'pay_button_variant.dart';
 
 export 'brand_color.dart';
 export 'brand_pay_button.dart';
+export 'pay_button_loading_indicator.dart';
 export 'pay_button_shape.dart';
 export 'pay_button_variant.dart';
 
@@ -13,8 +15,10 @@ export 'pay_button_variant.dart';
 ///
 /// Specific payment buttons (such as [PayPalButton], [KlarnaButton], etc.)
 /// inherit from this class to ensure consistent sizing, state handling,
-/// accessibility semantics, and Material splash interactions.
+/// accessibility semantics, keyboard navigation, and interactive hover/press
+/// feedback without depending on Material or Cupertino libraries.
 abstract class PayButton extends StatelessWidget {
+  /// Creates a payment button with consistent sizing, layout, and accessibility.
   const PayButton({
     super.key,
     required this.onPressed,
@@ -28,14 +32,20 @@ abstract class PayButton extends StatelessWidget {
     this.height = 48.0,
     this.borderRadius,
     this.margin,
+    this.padding,
     this.elevation = 0.0,
+    this.brightness,
+    this.focusNode,
+    this.autofocus = false,
+    this.mouseCursor,
+    this.loadingIndicator,
     String? semanticLabel,
     this.shape = PayButtonShape.rounded,
     this.variant = PayButtonVariant.responsive,
     this.textPosition = PayButtonTextPosition.leading,
   }) : _semanticLabel = semanticLabel;
 
-  /// Callback executed when the button is tapped.
+  /// Callback executed when the button is tapped or activated via keyboard.
   ///
   /// If null, the button will be treated as non-interactive (disabled).
   final VoidCallback? onPressed;
@@ -87,8 +97,39 @@ abstract class PayButton extends StatelessWidget {
   /// Optional outer margin around the button.
   final EdgeInsetsGeometry? margin;
 
+  /// Optional inner padding around the button content.
+  ///
+  /// When null, defaults to `EdgeInsets.symmetric(horizontal: 12.0)` for
+  /// medium/full layouts and `EdgeInsets.symmetric(horizontal: 4.0)` for
+  /// compact layouts so text and logos never touch the button edges.
+  final EdgeInsetsGeometry? padding;
+
   /// Elevation of the button. Defaults to `0.0` (flat) per modern payment design guidelines.
   final double elevation;
+
+  /// Optional brightness override used to adapt default light/dark brand colors
+  /// and disabled styling.
+  ///
+  /// When null, falls back to [MediaQuery.maybePlatformBrightnessOf] and
+  /// defaults to [Brightness.light].
+  final Brightness? brightness;
+
+  /// An optional focus node to use as the focus node for keyboard navigation.
+  final FocusNode? focusNode;
+
+  /// Whether this button should request focus automatically when mounted.
+  final bool autofocus;
+
+  /// Optional mouse cursor displayed when hovering over this button on desktop/web.
+  ///
+  /// Defaults to [SystemMouseCursors.click] when [isInteractive] is `true`, and
+  /// [SystemMouseCursors.basic] otherwise.
+  final MouseCursor? mouseCursor;
+
+  /// Optional custom widget displayed when [isLoading] is `true`.
+  ///
+  /// When null, renders [PayButtonLoadingIndicator] using the resolved progress color.
+  final Widget? loadingIndicator;
 
   final String? _semanticLabel;
 
@@ -120,8 +161,18 @@ abstract class PayButton extends StatelessWidget {
   @protected
   double get mediumBreakpoint => 200.0;
 
-  /// Whether the button can currently be tapped.
+  /// Whether the button can currently be tapped or activated.
   bool get isInteractive => enabled && !isLoading && onPressed != null;
+
+  /// Resolves the effective [Brightness] for the given [context].
+  ///
+  /// Returns [brightness] if explicitly set; otherwise falls back to
+  /// [MediaQuery.maybePlatformBrightnessOf] and defaults to [Brightness.light].
+  @protected
+  Brightness effectiveBrightness(BuildContext context) =>
+      brightness ??
+      MediaQuery.maybePlatformBrightnessOf(context) ??
+      Brightness.light;
 
   /// Corner radius applied when [shape] is [PayButtonShape.rounded].
   ///
@@ -156,43 +207,61 @@ abstract class PayButton extends StatelessWidget {
   List<String> get defaultFontFamilyFallback => const [];
 
   /// Standard responsive font size scaling for button labels.
-  /// Scaled proportionally to button height (0.31x) and clamped to [13.0, 16.0]sp.
+  /// Scaled proportionally to button height (0.31x) and clamped between `13.0` and `16.0`sp.
   @protected
   double get labelFontSize => (height * 0.31).clamp(13.0, 16.0);
 
   /// Standard responsive logo height for standard medium variant.
-  /// Scaled to 0.44x button height and clamped to [18.0, 24.0]dp.
+  /// Scaled to 0.44x button height and clamped between `18.0` and `24.0`dp.
   @protected
   double get mediumLogoHeight => (height * 0.44).clamp(18.0, 24.0);
 
   /// Standard responsive mark height for compact variant.
-  /// Scaled to 0.48x button height and clamped to [20.0, 26.0]dp.
+  /// Scaled to 0.48x button height and clamped between `20.0` and `26.0`dp.
   @protected
   double get compactMarkHeight => (height * 0.48).clamp(20.0, 26.0);
+
+  Widget _wrapWithPadding(Widget child, {required bool isCompact}) {
+    final effectivePadding =
+        padding ?? EdgeInsets.symmetric(horizontal: isCompact ? 4.0 : 12.0);
+    return Padding(
+      padding: effectivePadding,
+      child: child,
+    );
+  }
 
   /// Subclasses implement this method to render their branded content (logos, text, badges).
   @protected
   Widget buildButtonContent(BuildContext context) {
     switch (variant) {
       case PayButtonVariant.compact:
-        return buildCompactContent(context);
+        return _wrapWithPadding(buildCompactContent(context), isCompact: true);
       case PayButtonVariant.medium:
-        return buildMediumContent(context);
+        return _wrapWithPadding(buildMediumContent(context), isCompact: false);
       case PayButtonVariant.full:
-        return buildFullContent(context);
+        return _wrapWithPadding(buildFullContent(context), isCompact: false);
       case PayButtonVariant.responsive:
         return LayoutBuilder(
           builder: (context, constraints) {
             final availableWidth = constraints.maxWidth;
             if (availableWidth < compactBreakpoint) {
-              return buildCompactContent(context);
+              return _wrapWithPadding(
+                buildCompactContent(context),
+                isCompact: true,
+              );
             }
             if (availableWidth <= mediumBreakpoint ||
                 text == null ||
                 text!.isEmpty) {
-              return buildMediumContent(context);
+              return _wrapWithPadding(
+                buildMediumContent(context),
+                isCompact: false,
+              );
             }
-            return buildFullContent(context);
+            return _wrapWithPadding(
+              buildFullContent(context),
+              isCompact: false,
+            );
           },
         );
     }
@@ -207,19 +276,26 @@ abstract class PayButton extends StatelessWidget {
   @protected
   Widget buildMediumContent(BuildContext context) => const SizedBox.shrink();
 
+  /// Subclasses can override this to customize the logo paired with [text] in
+  /// [buildFullContent] independently of [buildMediumContent].
+  ///
+  /// Defaults to [buildMediumContent].
+  @protected
+  Widget buildFullLogo(BuildContext context) => buildMediumContent(context);
+
   /// Subclasses implement this to render the full variant combining text and brand logo.
   @protected
   Widget buildFullContent(BuildContext context) {
-    final medium = buildMediumContent(context);
     if (text == null || text!.isEmpty) {
-      return medium;
+      return buildMediumContent(context);
     }
 
+    final logo = buildFullLogo(context);
     final colors = resolveColors(context);
-    final brightness = Theme.of(context).brightness;
+    final resolvedBrightness = effectiveBrightness(context);
     final effectiveTextColor = isInteractive
         ? colors.textColor
-        : colors.effectiveDisabledTextColor(brightness);
+        : colors.effectiveDisabledTextColor(resolvedBrightness);
     final effectiveTextStyle = resolveTextStyle(
       textColor: effectiveTextColor,
       fontSize: labelFontSize,
@@ -247,8 +323,8 @@ abstract class PayButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: textPosition == PayButtonTextPosition.trailing
-              ? [medium, SizedBox(width: textGap), textWidget]
-              : [textWidget, SizedBox(width: textGap), medium],
+              ? [logo, SizedBox(width: textGap), textWidget]
+              : [textWidget, SizedBox(width: textGap), logo],
         );
       },
     );
@@ -287,25 +363,27 @@ abstract class PayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = resolveColors(context);
-    final brightness = Theme.of(context).brightness;
-    final disabledBg = colors.effectiveDisabledBackgroundColor(brightness);
-    final disabledProgress = colors.effectiveDisabledProgressColor(brightness);
+    final resolvedBrightness = effectiveBrightness(context);
+    final disabledBg = colors.effectiveDisabledBackgroundColor(
+      resolvedBrightness,
+    );
+    final disabledProgress = colors.effectiveDisabledProgressColor(
+      resolvedBrightness,
+    );
 
     final effectiveRadius = BorderRadius.circular(
       borderRadius ?? defaultBorderRadius,
     );
+    final effectiveBackgroundColor =
+        isInteractive ? colors.backgroundColor : disabledBg;
+    final effectiveMouseCursor = mouseCursor ??
+        (isInteractive ? SystemMouseCursors.click : SystemMouseCursors.basic);
 
     Widget content = isLoading
-        ? SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                isInteractive ? colors.progressColor : disabledProgress,
-              ),
-            ),
-          )
+        ? (loadingIndicator ??
+            PayButtonLoadingIndicator(
+              color: isInteractive ? colors.progressColor : disabledProgress,
+            ))
         : buildButtonContent(context);
 
     if (!isInteractive && !isLoading) {
@@ -318,24 +396,32 @@ abstract class PayButton extends StatelessWidget {
     Widget button = SizedBox(
       height: height,
       width: width,
-      child: Material(
-        color: isInteractive ? colors.backgroundColor : disabledBg,
+      child: PhysicalModel(
+        color: effectiveBackgroundColor,
         elevation: elevation,
-        shape: RoundedRectangleBorder(
-          borderRadius: effectiveRadius,
-          side: colors.borderColor != null
-              ? BorderSide(
-                  color: colors.borderColor!,
-                  width: colors.borderWidth,
-                )
-              : BorderSide.none,
-        ),
+        borderRadius: effectiveRadius,
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: isInteractive ? onPressed : null,
-          splashColor: colors.effectiveSplashColor,
-          highlightColor: colors.effectiveHighlightColor,
-          child: Center(child: content),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: effectiveRadius,
+            border: colors.borderColor != null
+                ? Border.all(
+                    color: colors.borderColor!,
+                    width: colors.borderWidth,
+                  )
+                : null,
+          ),
+          child: _PayButtonSurface(
+            isInteractive: isInteractive,
+            onPressed: onPressed,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            mouseCursor: effectiveMouseCursor,
+            splashColor: colors.effectiveSplashColor,
+            highlightColor: colors.effectiveHighlightColor,
+            child: Center(child: content),
+          ),
         ),
       ),
     );
@@ -348,8 +434,115 @@ abstract class PayButton extends StatelessWidget {
       button: true,
       enabled: isInteractive,
       label: semanticLabel,
+      liveRegion: isLoading,
       excludeSemantics: true,
       child: button,
+    );
+  }
+}
+
+class _PayButtonSurface extends StatefulWidget {
+  const _PayButtonSurface({
+    required this.isInteractive,
+    required this.onPressed,
+    required this.focusNode,
+    required this.autofocus,
+    required this.mouseCursor,
+    required this.splashColor,
+    required this.highlightColor,
+    required this.child,
+  });
+
+  final bool isInteractive;
+  final VoidCallback? onPressed;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final MouseCursor mouseCursor;
+  final Color splashColor;
+  final Color highlightColor;
+  final Widget child;
+
+  @override
+  State<_PayButtonSurface> createState() => _PayButtonSurfaceState();
+}
+
+class _PayButtonSurfaceState extends State<_PayButtonSurface> {
+  bool _isPressed = false;
+  bool _isHovered = false;
+  bool _isFocused = false;
+
+  static const Color _transparent = Color(0x00000000);
+
+  void _setPressed(bool value) {
+    if (_isPressed != value) {
+      setState(() => _isPressed = value);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_PayButtonSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.isInteractive && (_isPressed || _isHovered || _isFocused)) {
+      _isPressed = false;
+      _isHovered = false;
+      _isFocused = false;
+    }
+  }
+
+  void _handleActivate(Intent _) {
+    if (widget.isInteractive) {
+      widget.onPressed?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color overlayColor;
+    if (!widget.isInteractive) {
+      overlayColor = _transparent;
+    } else if (_isPressed) {
+      overlayColor = widget.splashColor;
+    } else if (_isHovered || _isFocused) {
+      overlayColor = widget.highlightColor;
+    } else {
+      overlayColor = _transparent;
+    }
+
+    return FocusableActionDetector(
+      enabled: widget.isInteractive,
+      focusNode: widget.focusNode,
+      autofocus: widget.autofocus,
+      mouseCursor: widget.mouseCursor,
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: _handleActivate,
+        ),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+          onInvoke: _handleActivate,
+        ),
+      },
+      onShowHoverHighlight: (hovered) {
+        if (_isHovered != hovered) {
+          setState(() => _isHovered = hovered);
+        }
+      },
+      onShowFocusHighlight: (focused) {
+        if (_isFocused != focused) {
+          setState(() => _isFocused = focused);
+        }
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.isInteractive ? widget.onPressed : null,
+        onTapDown: widget.isInteractive ? (_) => _setPressed(true) : null,
+        onTapUp: widget.isInteractive ? (_) => _setPressed(false) : null,
+        onTapCancel: widget.isInteractive ? () => _setPressed(false) : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          color: overlayColor,
+          child: widget.child,
+        ),
+      ),
     );
   }
 }

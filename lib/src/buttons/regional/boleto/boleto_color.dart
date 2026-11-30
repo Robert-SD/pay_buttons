@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../base/brand_color.dart';
 import '../../../base/pay_button_colors.dart';
@@ -19,7 +19,7 @@ enum BoletoColor implements BrandColor {
   black(
     PayButtonColors(
       backgroundColor: Color(0xFF1A1A1A),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
     ),
   ),
 
