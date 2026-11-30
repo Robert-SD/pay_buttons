@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../base/pay_button_fonts.dart';
@@ -10,8 +10,9 @@ class BoletoAssets {
 
   /// Renders the barcode mark + "Boleto" typography.
   static Widget logo({required BoletoColor color, double height = 24.0}) {
-    final Color textColor =
-        color == BoletoColor.black ? Colors.white : const Color(0xFF1A1A1A);
+    final Color textColor = color == BoletoColor.black
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF1A1A1A);
 
     return Row(
       mainAxisSize: MainAxisSize.min,

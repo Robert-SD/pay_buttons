@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../base/brand_color.dart';
 import '../../base/pay_button_colors.dart';
@@ -17,7 +17,7 @@ enum KlarnaColor implements BrandColor {
   black(
     PayButtonColors(
       backgroundColor: Color(0xFF0B051D),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
       progressColor: Color(0xFFFFA8CD),
     ),
   ),

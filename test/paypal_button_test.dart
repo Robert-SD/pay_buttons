@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pay_buttons/pay_buttons.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   group('PayPalButton', () {
@@ -9,50 +11,32 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(body: PayPalButton(onPressed: () {})),
-        ),
+        wrapTestApp(PayPalButton(onPressed: () {})),
       );
 
       expect(find.byType(PayPalButton), findsOneWidget);
       expect(find.byType(SvgPicture), findsNWidgets(2)); // Monogram + Wordmark
       expect(find.byType(Text), findsNothing); // Default is null so no text
 
-      final material = tester.widget<Material>(
-        find.descendant(
-          of: find.byType(PayPalButton),
-          matching: find.byType(Material),
-        ),
-      );
-      expect(material.color, const Color(0xFFFFC439));
+      final surface = findButtonSurface(tester, PayPalButton);
+      expect(surface.color, const Color(0xFFFFC439));
     });
 
     testWidgets('adapts automatically to dark theme when color is null', (
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          home: Scaffold(body: PayPalButton(onPressed: () {})),
-        ),
+        wrapTestApp(PayPalButton(onPressed: () {}),
+            brightness: Brightness.dark),
       );
 
-      final material = tester.widget<Material>(
-        find.descendant(
-          of: find.byType(PayPalButton),
-          matching: find.byType(Material),
-        ),
-      );
-      expect(material.color, const Color(0xFF000000));
+      final surface = findButtonSurface(tester, PayPalButton);
+      expect(surface.color, const Color(0xFF000000));
     });
 
     testWidgets('renders custom text when provided', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: PayPalButton(text: 'Checkout', onPressed: () {}),
-          ),
-        ),
+        wrapTestApp(PayPalButton(text: 'Checkout', onPressed: () {})),
       );
 
       expect(find.byType(PayPalButton), findsOneWidget);
@@ -63,15 +47,11 @@ void main() {
       'renders with text inside unbounded horizontal Row without RenderFlex crash',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Row(
-                children: [
-                  PayPalButton(text: 'Checkout with PayPal', onPressed: () {}),
-                ],
-              ),
-            ),
-          ),
+          wrapTestApp(Row(
+            children: [
+              PayPalButton(text: 'Checkout with PayPal', onPressed: () {}),
+            ],
+          )),
         );
 
         expect(find.byType(PayPalButton), findsOneWidget);
@@ -83,11 +63,7 @@ void main() {
     testWidgets('renders all PayPalColor themes without error', (tester) async {
       for (final color in PayPalColor.values) {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PayPalButton(color: color, onPressed: () {}),
-            ),
-          ),
+          wrapTestApp(PayPalButton(color: color, onPressed: () {})),
         );
         expect(find.byType(PayPalButton), findsOneWidget);
       }
@@ -97,9 +73,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(body: PayPalPayLaterButton(onPressed: () {})),
-        ),
+        wrapTestApp(PayPalPayLaterButton(onPressed: () {})),
       );
 
       expect(find.byType(PayPalPayLaterButton), findsOneWidget);
@@ -110,15 +84,11 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: PayPalButton(
-              text: 'Checkout',
-              onPressed: () {},
-              textStyle: const TextStyle(fontWeight: FontWeight.w900),
-            ),
-          ),
-        ),
+        wrapTestApp(PayPalButton(
+          text: 'Checkout',
+          onPressed: () {},
+          textStyle: const TextStyle(fontWeight: FontWeight.w900),
+        )),
       );
 
       final textWidget = tester.widget<Text>(find.text('Checkout'));
@@ -129,15 +99,11 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: PayPalButton(
-              text: 'Checkout',
-              onPressed: () {},
-              fontFamily: 'CustomPayPalFont',
-            ),
-          ),
-        ),
+        wrapTestApp(PayPalButton(
+          text: 'Checkout',
+          onPressed: () {},
+          fontFamily: 'CustomPayPalFont',
+        )),
       );
 
       final textWidget = tester.widget<Text>(find.text('Checkout'));
@@ -148,11 +114,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: PayPalButton(text: 'Checkout', onPressed: () {}),
-          ),
-        ),
+        wrapTestApp(PayPalButton(text: 'Checkout', onPressed: () {})),
       );
 
       final textWidget = tester.widget<Text>(find.text('Checkout'));
@@ -163,9 +125,7 @@ void main() {
       'PayPalPayLaterButton announces PayPal Pay Later to screen readers',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(body: PayPalPayLaterButton(onPressed: () {})),
-          ),
+          wrapTestApp(PayPalPayLaterButton(onPressed: () {})),
         );
 
         final semantics = tester.getSemantics(
@@ -181,14 +141,10 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: PayPalPayLaterButton(
-              variant: PayButtonVariant.compact,
-              onPressed: () {},
-            ),
-          ),
-        ),
+        wrapTestApp(PayPalPayLaterButton(
+          variant: PayButtonVariant.compact,
+          onPressed: () {},
+        )),
       );
 
       expect(find.byType(PayPalPayLaterButton), findsOneWidget);
@@ -199,15 +155,11 @@ void main() {
       'PayPalPayLaterButton renders vector mark in medium variant without text',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PayPalPayLaterButton(
-                text: null,
-                variant: PayButtonVariant.medium,
-                onPressed: () {},
-              ),
-            ),
-          ),
+          wrapTestApp(PayPalPayLaterButton(
+            text: null,
+            variant: PayButtonVariant.medium,
+            onPressed: () {},
+          )),
         );
 
         expect(find.byType(PayPalPayLaterButton), findsOneWidget);

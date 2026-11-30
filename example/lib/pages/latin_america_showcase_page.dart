@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
 enum LatinChampion {
@@ -114,9 +114,9 @@ class _LatinAmericaShowcasePageState extends State<LatinAmericaShowcasePage> {
                 Text(
                   'Latin American Market Leaders',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF00753E),
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF00753E),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -170,9 +170,7 @@ class _LatinAmericaShowcasePageState extends State<LatinAmericaShowcasePage> {
                 const SizedBox(width: 8),
                 Text(
                   '${_selectedChampion.title} Playground',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
+                  style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
@@ -478,9 +476,7 @@ class _LatinAmericaShowcasePageState extends State<LatinAmericaShowcasePage> {
           children: [
             Text(
               'Latin American Quick Checkout Stack',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
+              style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),

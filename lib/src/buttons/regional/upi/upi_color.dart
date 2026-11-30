@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../base/brand_color.dart';
 import '../../../base/pay_button_colors.dart';
@@ -20,7 +20,7 @@ enum UpiColor implements BrandColor {
   black(
     PayButtonColors(
       backgroundColor: Color(0xFF000000),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
       progressColor: Color(0xFFF47920),
     ),
   ),
@@ -29,7 +29,7 @@ enum UpiColor implements BrandColor {
   orange(
     PayButtonColors(
       backgroundColor: Color(0xFFF47920),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
     ),
   ),
 
@@ -37,7 +37,7 @@ enum UpiColor implements BrandColor {
   navy(
     PayButtonColors(
       backgroundColor: Color(0xFF0B2545),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
       progressColor: Color(0xFFF47920),
     ),
   );

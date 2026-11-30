@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../base/pay_button.dart';
 import '../../../base/pay_button_fonts.dart';
@@ -10,6 +10,7 @@ import 'oxxo_shape.dart';
 ///
 /// Rendered in pure Flutter using vector graphics with full accessibility semantics.
 class OxxoButton extends BrandPayButton<OxxoColor> {
+  /// Creates an OXXO payment button.
   const OxxoButton({
     super.key,
     required super.onPressed,
@@ -23,7 +24,13 @@ class OxxoButton extends BrandPayButton<OxxoColor> {
     super.height = 48.0,
     super.borderRadius,
     super.margin,
+    super.padding,
     super.elevation,
+    super.brightness,
+    super.focusNode,
+    super.autofocus,
+    super.mouseCursor,
+    super.loadingIndicator,
     super.semanticLabel,
     super.variant = PayButtonVariant.responsive,
     super.textPosition = PayButtonTextPosition.leading,

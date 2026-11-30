@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../base/brand_color.dart';
 import '../../../base/pay_button_colors.dart';
@@ -9,7 +9,7 @@ enum PromptPayColor implements BrandColor {
   blue(
     PayButtonColors(
       backgroundColor: Color(0xFF003D6B),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
     ),
   ),
 
@@ -28,7 +28,7 @@ enum PromptPayColor implements BrandColor {
   black(
     PayButtonColors(
       backgroundColor: Color(0xFF000000),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
       progressColor: Color(0xFF003D6B),
     ),
   );

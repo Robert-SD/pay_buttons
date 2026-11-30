@@ -12,6 +12,10 @@ topics:
   - ecommerce
   - ui
 
+screenshots:
+  - description: Interactive web catalog showcasing all supported payment buttons and themes.
+    path: doc/assets/preview.png
+
 platforms:
   android:
   ios:

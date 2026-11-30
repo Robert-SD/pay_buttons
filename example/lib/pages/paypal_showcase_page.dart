@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
 class PayPalShowcasePage extends StatefulWidget {
@@ -97,9 +97,7 @@ class _PayPalShowcasePageState extends State<PayPalShowcasePage> {
                 const SizedBox(width: 8),
                 Text(
                   'Interactive Playground',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
+                  style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
@@ -290,9 +288,7 @@ class _PayPalShowcasePageState extends State<PayPalShowcasePage> {
       children: [
         Text(
           'Brand Color Variants (Pill & Rounded)',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
+          style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -357,9 +353,7 @@ class _PayPalShowcasePageState extends State<PayPalShowcasePage> {
       children: [
         Text(
           'PayPal Pay Later Specialization',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
+          style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -399,9 +393,7 @@ class _PayPalShowcasePageState extends State<PayPalShowcasePage> {
       children: [
         Text(
           'Small & Medium Size Variants',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
+          style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),

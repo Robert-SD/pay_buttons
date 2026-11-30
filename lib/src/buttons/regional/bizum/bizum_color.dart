@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../base/brand_color.dart';
 import '../../../base/pay_button_colors.dart';
@@ -20,7 +20,7 @@ enum BizumColor implements BrandColor {
   teal(
     PayButtonColors(
       backgroundColor: Color(0xFF00B4B6),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
     ),
   );
 

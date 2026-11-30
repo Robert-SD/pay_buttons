@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
 class AfterpayShowcasePage extends StatefulWidget {
@@ -105,9 +105,7 @@ class _AfterpayShowcasePageState extends State<AfterpayShowcasePage> {
                 const SizedBox(width: 8),
                 Text(
                   'Interactive Playground',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
+                  style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
@@ -313,9 +311,7 @@ class _AfterpayShowcasePageState extends State<AfterpayShowcasePage> {
       children: [
         Text(
           'Color Schemes (Rounded & Pill)',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
+          style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -380,9 +376,7 @@ class _AfterpayShowcasePageState extends State<AfterpayShowcasePage> {
       children: [
         Text(
           'Regional Adaptations (Afterpay vs Clearpay)',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
+          style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -425,9 +419,7 @@ class _AfterpayShowcasePageState extends State<AfterpayShowcasePage> {
       children: [
         Text(
           'Custom Action Verbs',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
+          style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -459,9 +451,7 @@ class _AfterpayShowcasePageState extends State<AfterpayShowcasePage> {
       children: [
         Text(
           'Small & Medium Size Variants',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
+          style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),

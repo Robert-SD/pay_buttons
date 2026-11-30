@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'pay_button.dart';
 import 'pay_button_colors.dart';
@@ -9,6 +9,7 @@ import 'pay_button_colors.dart';
 /// resolution ([defaultLightColor] and [defaultDarkColor]), and automatic
 /// [resolveColors] delegation.
 abstract class BrandPayButton<C extends BrandColor> extends PayButton {
+  /// Creates a brand-specific payment button with typed color resolution.
   const BrandPayButton({
     super.key,
     required super.onPressed,
@@ -22,7 +23,13 @@ abstract class BrandPayButton<C extends BrandColor> extends PayButton {
     super.height,
     super.borderRadius,
     super.margin,
+    super.padding,
     super.elevation,
+    super.brightness,
+    super.focusNode,
+    super.autofocus,
+    super.mouseCursor,
+    super.loadingIndicator,
     super.semanticLabel,
     super.shape,
     super.variant,
@@ -32,7 +39,7 @@ abstract class BrandPayButton<C extends BrandColor> extends PayButton {
 
   /// The brand color palette for the button.
   ///
-  /// When null, resolves automatically based on [Theme.of(context).brightness]:
+  /// When null, resolves automatically based on [effectiveBrightness]:
   /// [defaultLightColor] in light mode, [defaultDarkColor] in dark mode.
   final C? color;
 
@@ -47,7 +54,7 @@ abstract class BrandPayButton<C extends BrandColor> extends PayButton {
   /// Resolves the effective color scheme for the given [context].
   C effectiveColor(BuildContext context) {
     if (color != null) return color!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = effectiveBrightness(context) == Brightness.dark;
     return isDark ? defaultDarkColor : defaultLightColor;
   }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../base/pay_button.dart';
 import '../../../base/pay_button_fonts.dart';
@@ -10,6 +10,7 @@ import 'bancontact_shape.dart';
 ///
 /// Rendered in pure Flutter using vector graphics with full accessibility semantics.
 class BancontactButton extends BrandPayButton<BancontactColor> {
+  /// Creates a Bancontact payment button.
   const BancontactButton({
     super.key,
     required super.onPressed,
@@ -23,7 +24,13 @@ class BancontactButton extends BrandPayButton<BancontactColor> {
     super.height = 48.0,
     super.borderRadius,
     super.margin,
+    super.padding,
     super.elevation,
+    super.brightness,
+    super.focusNode,
+    super.autofocus,
+    super.mouseCursor,
+    super.loadingIndicator,
     super.semanticLabel,
     super.variant = PayButtonVariant.responsive,
     super.textPosition = PayButtonTextPosition.leading,

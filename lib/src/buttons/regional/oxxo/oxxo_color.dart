@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../base/brand_color.dart';
 import '../../../base/pay_button_colors.dart';
@@ -9,7 +9,7 @@ enum OxxoColor implements BrandColor {
   red(
     PayButtonColors(
       backgroundColor: Color(0xFFE70020),
-      textColor: Colors.white,
+      textColor: Color(0xFFFFFFFF),
     ),
   ),
 
