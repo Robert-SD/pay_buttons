@@ -352,6 +352,23 @@ terms of service and merchant operating regulations.
 
 ---
 
+### 20. Vipps
+
+* **Trademark Owner / Governing Body**: Vipps MobilePay AS
+* **Registered Trademarks / Marks**: "Vipps", the Vipps wordmark, and the Vipps smile mark.
+* **Brand Guidelines &
+  Reference**: [Vipps MobilePay Design Guidelines](https://developer.vippsmobilepay.com/docs/knowledge-base/design-guidelines/)
+* **Asset Implementation & Provenance**: Clean inlined SVG vector geometry based on official Vipps
+  brand resources ([vipps.no](https://vipps.no) and `vipps-checkout-button.js`).
+* **Permitted Customizations**:
+    * *Approved colors*: Vipps Orange (`#FF5B24`), White (`#FFFFFF`), Black (`#000000`).
+    * *Approved shapes*: Rounded Rectangle (`borderRadius: 6.0`) and Pill
+      (`borderRadius: height / 2`).
+    * *Brand rules*: Wordmark and smile proportions must remain undistorted; clear-space margins
+      preserved.
+
+---
+
 ## 3. Summary of Open Source Licenses Used
 
 * **Package Code**: Distributed under the [Apache License 2.0](LICENSE). Per Apache-2.0 §6, this

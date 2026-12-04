@@ -25,5 +25,14 @@ void main() {
     expect(find.byType(PayPalButton), findsOneWidget);
     expect(find.byType(KlarnaButton), findsOneWidget);
     expect(find.byType(WeroButton), findsOneWidget);
+    expect(find.byType(VippsButton), findsOneWidget);
+
+    final previewButtons = tester.widgetList<PayButton>(
+      find.byWidgetPredicate((widget) => widget is PayButton),
+    );
+    expect(previewButtons, hasLength(18));
+    for (final button in previewButtons) {
+      expect(button.shape, PayButtonShape.pill);
+    }
   });
 }

@@ -42,6 +42,7 @@ and adherence to standard merchant checkout specifications.
 * **TWINT**: Swiss mobile payment standard (`black`, `white`).
 * **Bancontact**: Belgian electronic payment standard (`white`, `blue`).
 * **Bizum**: Spanish instant account payment standard (`white`, `darkTeal`).
+* **Vipps**: Norwegian & Nordic mobile payment standard (`orange`, `white`, `black`).
 * **Pix**: Brazilian instant payment system by Banco Central do Brasil (`teal`, `white`, `black`).
 * **Boleto Bancário**: Brazilian barcode bank slip checkout (`white`, `black`, `lightGray`).
 * **OXXO**: Mexican voucher & digital payment standard (`red`, `white`, `yellow`).
@@ -175,6 +176,17 @@ BizumButton(
   text: 'Pagar con',
   color: BizumColor.white,
   shape: BizumShape.rounded,
+)
+```
+
+### Vipps
+
+```dart
+VippsButton(
+  onPressed: () => handleVipps(),
+  text: 'Betal med',
+  color: VippsColor.orange,
+  shape: VippsShape.rounded,
 )
 ```
 

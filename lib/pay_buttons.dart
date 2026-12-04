@@ -68,6 +68,12 @@ export 'src/buttons/regional/bizum/bizum_color.dart';
 export 'src/buttons/regional/bizum/bizum_shape.dart';
 export 'src/buttons/regional/bizum/bizum_assets.dart';
 
+// Vipps (Norway / Nordics)
+export 'src/buttons/regional/vipps/vipps_button.dart';
+export 'src/buttons/regional/vipps/vipps_color.dart';
+export 'src/buttons/regional/vipps/vipps_shape.dart';
+export 'src/buttons/regional/vipps/vipps_assets.dart';
+
 // Pix (Brazil)
 export 'src/buttons/regional/pix/pix_button.dart';
 export 'src/buttons/regional/pix/pix_color.dart';

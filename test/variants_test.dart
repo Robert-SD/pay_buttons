@@ -77,6 +77,7 @@ void main() {
           IdealButton(onPressed: () {}, variant: PayButtonVariant.compact),
           BancontactButton(onPressed: () {}, variant: PayButtonVariant.compact),
           BizumButton(onPressed: () {}, variant: PayButtonVariant.compact),
+          VippsButton(onPressed: () {}, variant: PayButtonVariant.compact),
           PixButton(onPressed: () {}, variant: PayButtonVariant.compact),
           OxxoButton(onPressed: () {}, variant: PayButtonVariant.compact),
           BoletoButton(onPressed: () {}, variant: PayButtonVariant.compact),

@@ -42,7 +42,7 @@ jobs:
       - name: Build Web Release
         run: |
           cd example
-          flutter build web --release --base-href "/pay_buttons/"
+          flutter build web --wasm --release --base-href "/pay_buttons/"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
