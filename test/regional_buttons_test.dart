@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
 import 'test_helpers.dart';
@@ -16,7 +16,7 @@ void main() {
           );
 
           expect(find.byType(TwintButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
 
           final surface = findButtonSurface(tester, TwintButton);
@@ -81,7 +81,7 @@ void main() {
           );
 
           expect(find.byType(IdealButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
 
           final surface = findButtonSurface(tester, IdealButton);
@@ -133,7 +133,7 @@ void main() {
         );
 
         expect(find.byType(BlikButton), findsOneWidget);
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
         expect(find.byType(Text), findsNothing);
       });
 
@@ -172,7 +172,7 @@ void main() {
           );
 
           expect(find.byType(BancontactButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
         },
       );
@@ -212,7 +212,7 @@ void main() {
           );
 
           expect(find.byType(BizumButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
         },
       );
@@ -252,7 +252,7 @@ void main() {
           );
 
           expect(find.byType(VippsButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
 
           final surface = findButtonSurface(tester, VippsButton);
@@ -304,7 +304,7 @@ void main() {
           );
 
           expect(find.byType(WeroButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
         },
       );
@@ -372,7 +372,7 @@ void main() {
         );
 
         expect(find.byType(PixButton), findsOneWidget);
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
         expect(find.byType(Text), findsNothing);
 
         final surface = findButtonSurface(tester, PixButton);
@@ -435,7 +435,7 @@ void main() {
         );
 
         expect(find.byType(OxxoButton), findsOneWidget);
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
         expect(find.byType(Text), findsNothing);
 
         final surface = findButtonSurface(tester, OxxoButton);
@@ -486,7 +486,7 @@ void main() {
           );
 
           expect(find.byType(BoletoButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.text('Boleto'), findsOneWidget);
 
           final surface = findButtonSurface(tester, BoletoButton);
@@ -540,7 +540,7 @@ void main() {
           );
 
           expect(find.byType(AlipayButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
 
           final surface = findButtonSurface(tester, AlipayButton);
@@ -605,7 +605,7 @@ void main() {
           );
 
           expect(find.byType(WeChatPayButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
 
           final surface = findButtonSurface(tester, WeChatPayButton);
@@ -672,7 +672,7 @@ void main() {
           );
 
           expect(find.byType(PayNowButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
 
           final surface = findButtonSurface(tester, PayNowButton);
@@ -737,7 +737,7 @@ void main() {
           );
 
           expect(find.byType(PromptPayButton), findsOneWidget);
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
           expect(find.byType(Text), findsNothing);
 
           final surface = findButtonSurface(tester, PromptPayButton);
@@ -804,7 +804,7 @@ void main() {
         );
 
         expect(find.byType(UpiButton), findsOneWidget);
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
         expect(find.text('UPI'), findsNothing);
 
         final surface = findButtonSurface(tester, UpiButton);

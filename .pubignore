@@ -1,0 +1,31 @@
+# Build & tooling exclusions for pub.dev tarballs
+tool/
+
+# Mirror .gitignore exclusions (since .pubignore overrides .gitignore)
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+*.iml
+*.ipr
+*.iws
+.idea/
+/pubspec.lock
+**/doc/api/
+.dart_tool/
+.flutter-plugins-dependencies
+/build/
+/coverage/
+.widget_preview/
+.commandcode/
+example/build/
+example/.dart_tool/
+example/pubspec.lock

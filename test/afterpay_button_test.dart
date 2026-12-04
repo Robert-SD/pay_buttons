@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
 import 'test_helpers.dart';
@@ -15,7 +15,7 @@ void main() {
       );
 
       expect(find.byType(AfterpayButton), findsOneWidget);
-      expect(find.byType(SvgPicture), findsOneWidget);
+      expect(find.byType(VectorGraphic), findsOneWidget);
 
       final semantics = tester.getSemantics(find.byType(AfterpayButton));
       expect(semantics.label, contains('Afterpay'));
@@ -33,7 +33,7 @@ void main() {
       );
 
       expect(find.byType(AfterpayButton), findsOneWidget);
-      expect(find.byType(SvgPicture), findsOneWidget);
+      expect(find.byType(VectorGraphic), findsOneWidget);
 
       final semantics = tester.getSemantics(find.byType(AfterpayButton));
       expect(semantics.label, contains('Clearpay'));

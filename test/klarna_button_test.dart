@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
 import 'test_helpers.dart';
@@ -15,7 +15,7 @@ void main() {
       );
 
       expect(find.byType(KlarnaButton), findsOneWidget);
-      expect(find.byType(SvgPicture), findsOneWidget);
+      expect(find.byType(VectorGraphic), findsOneWidget);
       expect(find.byType(Text), findsNothing);
 
       final surface = findButtonSurface(tester, KlarnaButton);
@@ -84,7 +84,7 @@ void main() {
         )),
       );
 
-      expect(find.byType(SvgPicture), findsOneWidget);
+      expect(find.byType(VectorGraphic), findsOneWidget);
       expect(find.text('Continue with'), findsNothing);
     });
 
@@ -101,7 +101,7 @@ void main() {
           )),
         );
 
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
         expect(find.text('Continue with'), findsNothing);
       },
     );
@@ -120,7 +120,7 @@ void main() {
         )),
       );
 
-      expect(find.byType(SvgPicture), findsOneWidget);
+      expect(find.byType(VectorGraphic), findsOneWidget);
       expect(find.text('Continue with'), findsOneWidget);
     });
 

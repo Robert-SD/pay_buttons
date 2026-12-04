@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pay_buttons/pay_buttons.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 
 import 'test_helpers.dart';
 
@@ -772,6 +774,38 @@ void main() {
           matching: find.byType(RepaintBoundary),
         );
         expect(boundaries, findsAtLeastNWidgets(2));
+      },
+    );
+
+    testWidgets(
+      'precompiled vector loader resolves synchronously and caches decoded bytes',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(VippsButton(onPressed: () {})),
+        );
+
+        final graphic = tester.widget<VectorGraphic>(
+          find.byType(VectorGraphic),
+        );
+        final loader = graphic.loader;
+
+        final future1 = loader.loadBytes(null);
+        final future2 = loader.loadBytes(null);
+        expect(future1, isA<SynchronousFuture<ByteData>>());
+        expect(future2, isA<SynchronousFuture<ByteData>>());
+
+        final bytes1 = await future1;
+        final bytes2 = await future2;
+        expect(bytes1.lengthInBytes, greaterThan(0));
+        expect(identical(bytes1, bytes2), isTrue);
+
+        await tester.pumpWidget(
+          wrapTestApp(VippsButton(onPressed: () {})),
+        );
+        final graphicAgain = tester.widget<VectorGraphic>(
+          find.byType(VectorGraphic),
+        );
+        expect(graphicAgain.loader, equals(loader));
       },
     );
   });
