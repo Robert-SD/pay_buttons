@@ -30,8 +30,8 @@ See `TRADEMARKS.md` for the legal posture (non-affiliation, nominative fair use,
 ## How to add / update an asset
 
 1. Obtain the official vector mark or specifications from the provider's official portal or open-source SDK repository (see matrix above).
-2. Add or update the source `.svg` file under `tool/svgs/<provider>/` and register it in `tool/compile_vec_assets.dart` (with `// BEGIN GENERATED VEC ASSETS` / `// END GENERATED VEC ASSETS` markers in the corresponding `*_assets.dart` file).
-3. Run `dart run tool/compile_vec_assets.dart` to compile the SVGs into tree-shakeable base64 `.vec` constants in `lib/src/buttons/<folder>/`.
+2. Compile the downloaded SVG into a `VecBytesLoader` snippet using `dart run tool/compile_vec_assets.dart <path/to/logo.svg> [_constNameVec]`.
+3. Paste the generated `static const VecBytesLoader` constant into the corresponding `lib/src/buttons/<folder>/*_assets.dart` file (raw `.svg` files are not checked into the repository).
 4. Record the exact source URL, date, and license/terms in this file (update the matrix and add an entry under "Vendor log" below).
 5. Run `flutter test` and `flutter analyze` to ensure all brand lockup tests pass.
 
