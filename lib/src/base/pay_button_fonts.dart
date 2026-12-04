@@ -111,6 +111,20 @@ abstract final class PayButtonFonts {
     'sans-serif',
   ];
 
+  /// Font fallback chain for Vipps (Norway / Nordics) buttons.
+  ///
+  /// References Vipps's primary brand typeface (VeryVerySans) with fallbacks
+  /// to clean modern sans-serif typefaces.
+  static const List<String> vipps = [
+    'VeryVerySans',
+    'SF Pro Text',
+    'Inter',
+    'Roboto',
+    'Helvetica Neue',
+    'Arial',
+    'sans-serif',
+  ];
+
   /// Font fallback chain for Wero (European Payments Initiative) buttons.
   ///
   /// References Wero's primary brand typeface (GT Walsheim by Grilli Type)

@@ -759,5 +759,20 @@ void main() {
         expect(color.palette, isA<PayButtonColors>());
       }
     });
+
+    testWidgets(
+      'isolates surface and content repaints with RepaintBoundary',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(_TestPayButton(onPressed: () {})),
+        );
+
+        final boundaries = find.descendant(
+          of: find.byType(_TestPayButton),
+          matching: find.byType(RepaintBoundary),
+        );
+        expect(boundaries, findsAtLeastNWidgets(2));
+      },
+    );
   });
 }

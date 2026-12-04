@@ -243,6 +243,58 @@ void main() {
       });
     });
 
+    group('VippsButton', () {
+      testWidgets(
+        'renders orange rounded vipps button without text by default',
+        (tester) async {
+          await tester.pumpWidget(
+            wrapTestApp(VippsButton(onPressed: () {})),
+          );
+
+          expect(find.byType(VippsButton), findsOneWidget);
+          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(Text), findsNothing);
+
+          final surface = findButtonSurface(tester, VippsButton);
+          expect(surface.color, const Color(0xFFFF5B24));
+        },
+      );
+
+      testWidgets('renders custom text when provided', (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(VippsButton(text: 'Betal med', onPressed: () {})),
+        );
+
+        expect(find.text('Betal med'), findsOneWidget);
+      });
+
+      testWidgets('defaults to PayButtonFonts.vipps fallback', (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(VippsButton(text: 'Betal med', onPressed: () {})),
+        );
+
+        final textWidget = tester.widget<Text>(find.text('Betal med'));
+        expect(textWidget.style?.fontFamilyFallback, PayButtonFonts.vipps);
+      });
+
+      testWidgets('renders all VippsColor and VippsShape options', (
+        tester,
+      ) async {
+        for (final color in VippsColor.values) {
+          for (final shape in VippsShape.values) {
+            await tester.pumpWidget(
+              wrapTestApp(VippsButton(
+                color: color,
+                shape: shape,
+                onPressed: () {},
+              )),
+            );
+            expect(find.byType(VippsButton), findsOneWidget);
+          }
+        }
+      });
+    });
+
     group('WeroButton', () {
       testWidgets(
         'renders yellow rounded wero button without text by default',
@@ -841,6 +893,14 @@ void main() {
       );
       final surface = findButtonSurface(tester, BizumButton);
       expect(surface.color, const Color(0xFF00B4B6));
+    });
+
+    testWidgets('VippsButton adapts to dark theme', (tester) async {
+      await tester.pumpWidget(
+        wrapTestApp(VippsButton(onPressed: () {}), brightness: Brightness.dark),
+      );
+      final surface = findButtonSurface(tester, VippsButton);
+      expect(surface.color, const Color(0xFF000000));
     });
 
     testWidgets('PixButton adapts to dark theme', (tester) async {

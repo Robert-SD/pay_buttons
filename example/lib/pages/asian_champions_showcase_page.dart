@@ -71,20 +71,17 @@ class _AsianChampionsShowcasePageState
         backgroundColor: const Color(0xFFC41230),
         foregroundColor: Colors.white,
       ),
-      body: SingleChildScrollView(
+      body: ListView(
         padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 24),
-            _buildChampionSelector(),
-            const SizedBox(height: 24),
-            _buildInteractivePlayground(),
-            const SizedBox(height: 36),
-            _buildAllChampionsOverview(),
-          ],
-        ),
+        children: [
+          _buildHeader(),
+          const SizedBox(height: 24),
+          _buildChampionSelector(),
+          const SizedBox(height: 24),
+          _buildInteractivePlayground(),
+          const SizedBox(height: 36),
+          _buildAllChampionsOverview(),
+        ],
       ),
     );
   }

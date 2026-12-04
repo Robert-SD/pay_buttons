@@ -396,31 +396,33 @@ abstract class PayButton extends StatelessWidget {
     Widget button = SizedBox(
       height: height,
       width: width,
-      child: PhysicalModel(
-        color: effectiveBackgroundColor,
-        elevation: elevation,
-        borderRadius: effectiveRadius,
-        clipBehavior: Clip.antiAlias,
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: effectiveRadius,
-            border: colors.borderColor != null
-                ? Border.all(
-                    color: colors.borderColor!,
-                    width: colors.borderWidth,
-                  )
-                : null,
-          ),
-          child: _PayButtonSurface(
-            isInteractive: isInteractive,
-            onPressed: onPressed,
-            focusNode: focusNode,
-            autofocus: autofocus,
-            mouseCursor: effectiveMouseCursor,
-            splashColor: colors.effectiveSplashColor,
-            highlightColor: colors.effectiveHighlightColor,
-            child: Center(child: content),
+      child: RepaintBoundary(
+        child: PhysicalModel(
+          color: effectiveBackgroundColor,
+          elevation: elevation,
+          borderRadius: effectiveRadius,
+          clipBehavior: Clip.antiAlias,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: effectiveRadius,
+              border: colors.borderColor != null
+                  ? Border.all(
+                      color: colors.borderColor!,
+                      width: colors.borderWidth,
+                    )
+                  : null,
+            ),
+            child: _PayButtonSurface(
+              isInteractive: isInteractive,
+              onPressed: onPressed,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              mouseCursor: effectiveMouseCursor,
+              splashColor: colors.effectiveSplashColor,
+              highlightColor: colors.effectiveHighlightColor,
+              child: Center(child: content),
+            ),
           ),
         ),
       ),
@@ -537,10 +539,18 @@ class _PayButtonSurfaceState extends State<_PayButtonSurface> {
         onTapDown: widget.isInteractive ? (_) => _setPressed(true) : null,
         onTapUp: widget.isInteractive ? (_) => _setPressed(false) : null,
         onTapCancel: widget.isInteractive ? () => _setPressed(false) : null,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 100),
-          color: overlayColor,
-          child: widget.child,
+        child: Stack(
+          fit: StackFit.passthrough,
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 100),
+                color: overlayColor,
+              ),
+            ),
+            RepaintBoundary(child: widget.child),
+          ],
         ),
       ),
     );

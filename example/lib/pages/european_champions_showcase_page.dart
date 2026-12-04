@@ -7,7 +7,8 @@ enum RegionalChampion {
   blik('BLIK', 'Poland 🇵🇱'),
   ideal('iDEAL', 'Netherlands 🇳🇱'),
   bancontact('Bancontact', 'Belgium 🇧🇪'),
-  bizum('Bizum', 'Spain 🇪🇸');
+  bizum('Bizum', 'Spain 🇪🇸'),
+  vipps('Vipps', 'Norway 🇳🇴');
 
   const RegionalChampion(this.title, this.country);
   final String title;
@@ -69,12 +70,18 @@ class _EuropeanChampionsShowcasePageState
   BizumShape _bizumShape = BizumShape.rounded;
   String? _bizumText = 'Pagar con';
 
+  // Vipps state
+  VippsColor _vippsColor = VippsColor.orange;
+  VippsShape _vippsShape = VippsShape.rounded;
+  String? _vippsText = 'Betal med';
+
   late final TextEditingController _weroTextController;
   late final TextEditingController _twintTextController;
   late final TextEditingController _idealTextController;
   late final TextEditingController _blikTextController;
   late final TextEditingController _bancontactTextController;
   late final TextEditingController _bizumTextController;
+  late final TextEditingController _vippsTextController;
 
   @override
   void initState() {
@@ -85,6 +92,7 @@ class _EuropeanChampionsShowcasePageState
     _blikTextController = TextEditingController(text: _blikText);
     _bancontactTextController = TextEditingController(text: _bancontactText);
     _bizumTextController = TextEditingController(text: _bizumText);
+    _vippsTextController = TextEditingController(text: _vippsText);
   }
 
   @override
@@ -95,6 +103,7 @@ class _EuropeanChampionsShowcasePageState
     _blikTextController.dispose();
     _bancontactTextController.dispose();
     _bizumTextController.dispose();
+    _vippsTextController.dispose();
     super.dispose();
   }
 
@@ -189,6 +198,10 @@ class _EuropeanChampionsShowcasePageState
                 BizumButton(
                   text: 'Pagar con',
                   onPressed: () => _handlePayPress('Bizum'),
+                ),
+                VippsButton(
+                  text: 'Betal med',
+                  onPressed: () => _handlePayPress('Vipps'),
                 ),
               ],
             ),
@@ -360,6 +373,10 @@ class _EuropeanChampionsShowcasePageState
         return _bizumColor == BizumColor.white
             ? const Color(0xFFF8FAFC)
             : const Color(0xFFF8FAFC);
+      case RegionalChampion.vipps:
+        return _vippsColor == VippsColor.white
+            ? const Color(0xFF1E293B)
+            : const Color(0xFFF8FAFC);
     }
   }
 
@@ -439,6 +456,19 @@ class _EuropeanChampionsShowcasePageState
           color: _bizumColor,
           shape: _bizumShape,
           text: _bizumText,
+          variant: _variant,
+          textPosition: _textPosition,
+          isLoading: _isLoading,
+          enabled: _enabled,
+          width: width,
+          height: _height,
+        );
+      case RegionalChampion.vipps:
+        return VippsButton(
+          onPressed: onPressed,
+          color: _vippsColor,
+          shape: _vippsShape,
+          text: _vippsText,
           variant: _variant,
           textPosition: _textPosition,
           isLoading: _isLoading,
@@ -586,6 +616,29 @@ class _EuropeanChampionsShowcasePageState
             'Custom Text',
             _bizumTextController,
             (t) => setState(() => _bizumText = t),
+          ),
+        ];
+
+      case RegionalChampion.vipps:
+        return [
+          _buildDropdown<VippsColor>(
+            label: 'Color Palette',
+            value: _vippsColor,
+            items: VippsColor.values,
+            onChanged: (c) => setState(() => _vippsColor = c!),
+          ),
+          const SizedBox(height: 12),
+          _buildDropdown<VippsShape>(
+            label: 'Shape',
+            value: _vippsShape,
+            items: VippsShape.values,
+            onChanged: (s) => setState(() => _vippsShape = s!),
+          ),
+          const SizedBox(height: 12),
+          _buildTextInput(
+            'Custom Text',
+            _vippsTextController,
+            (t) => setState(() => _vippsText = t),
           ),
         ];
     }
@@ -742,6 +795,18 @@ class _EuropeanChampionsShowcasePageState
         );
         compactBtn = BizumButton(
           onPressed: () => _handlePayPress('Bizum Compact'),
+          variant: PayButtonVariant.compact,
+          width: 52,
+        );
+        break;
+      case RegionalChampion.vipps:
+        mediumBtn = VippsButton(
+          onPressed: () => _handlePayPress('Vipps Medium'),
+          variant: PayButtonVariant.medium,
+          width: 140,
+        );
+        compactBtn = VippsButton(
+          onPressed: () => _handlePayPress('Vipps Compact'),
           variant: PayButtonVariant.compact,
           width: 52,
         );
@@ -1042,6 +1107,45 @@ class _EuropeanChampionsShowcasePageState
                         onPressed: () {},
                       ),
                       BizumButton(color: color, onPressed: () {}),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+
+      case RegionalChampion.vipps:
+        return Column(
+          children: [
+            for (final color in VippsColor.values)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16.0),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: color == VippsColor.white
+                        ? const Color(0xFF1E293B)
+                        : const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      VippsButton(
+                        color: color,
+                        shape: VippsShape.rounded,
+                        text: 'Betal med',
+                        onPressed: () {},
+                      ),
+                      VippsButton(
+                        color: color,
+                        shape: VippsShape.pill,
+                        text: 'Betal med',
+                        onPressed: () {},
+                      ),
+                      VippsButton(color: color, onPressed: () {}),
                     ],
                   ),
                 ),
