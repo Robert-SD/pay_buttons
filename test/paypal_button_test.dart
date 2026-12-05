@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
 import 'test_helpers.dart';
@@ -15,7 +15,8 @@ void main() {
       );
 
       expect(find.byType(PayPalButton), findsOneWidget);
-      expect(find.byType(SvgPicture), findsNWidgets(2)); // Monogram + Wordmark
+      expect(
+          find.byType(VectorGraphic), findsNWidgets(2)); // Monogram + Wordmark
       expect(find.byType(Text), findsNothing); // Default is null so no text
 
       final surface = findButtonSurface(tester, PayPalButton);
@@ -148,7 +149,7 @@ void main() {
       );
 
       expect(find.byType(PayPalPayLaterButton), findsOneWidget);
-      expect(find.byType(SvgPicture), findsOneWidget); // payLaterMark
+      expect(find.byType(VectorGraphic), findsOneWidget); // payLaterMark
     });
 
     testWidgets(
@@ -163,7 +164,7 @@ void main() {
         );
 
         expect(find.byType(PayPalPayLaterButton), findsOneWidget);
-        expect(find.byType(SvgPicture), findsOneWidget); // payLaterMark
+        expect(find.byType(VectorGraphic), findsOneWidget); // payLaterMark
       },
     );
   });

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
 import 'test_helpers.dart';
@@ -18,7 +18,7 @@ void main() {
           )),
         );
         // Compact renders only the monogram SVG
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
 
         // Medium renders monogram + wordmark SVGs
         await tester.pumpWidget(
@@ -27,7 +27,7 @@ void main() {
             variant: PayButtonVariant.medium,
           )),
         );
-        expect(find.byType(SvgPicture), findsNWidgets(2));
+        expect(find.byType(VectorGraphic), findsNWidgets(2));
 
         // Full with leading text
         await tester.pumpWidget(
@@ -39,7 +39,7 @@ void main() {
           )),
         );
         expect(find.text('Pay with'), findsOneWidget);
-        expect(find.byType(SvgPicture), findsNWidgets(2));
+        expect(find.byType(VectorGraphic), findsNWidgets(2));
       },
     );
 
@@ -53,7 +53,7 @@ void main() {
             variant: PayButtonVariant.compact,
           )),
         );
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
 
         // Full
         await tester.pumpWidget(
@@ -90,7 +90,7 @@ void main() {
 
         for (final btn in regionalButtons) {
           await tester.pumpWidget(wrapTestApp(btn));
-          expect(find.byType(SvgPicture), findsOneWidget);
+          expect(find.byType(VectorGraphic), findsOneWidget);
         }
 
         // Check text positioning leading vs trailing on Wero
@@ -126,7 +126,7 @@ void main() {
             variant: PayButtonVariant.compact,
           )),
         );
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
 
         await tester.pumpWidget(
           wrapTestApp(AlipayButton(
@@ -145,7 +145,7 @@ void main() {
             variant: PayButtonVariant.compact,
           )),
         );
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
 
         await tester.pumpWidget(
           wrapTestApp(WeChatPayButton(
@@ -164,7 +164,7 @@ void main() {
             variant: PayButtonVariant.compact,
           )),
         );
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
 
         await tester.pumpWidget(
           wrapTestApp(PayNowButton(
@@ -182,7 +182,7 @@ void main() {
             variant: PayButtonVariant.compact,
           )),
         );
-        expect(find.byType(SvgPicture), findsOneWidget);
+        expect(find.byType(VectorGraphic), findsOneWidget);
 
         await tester.pumpWidget(
           wrapTestApp(PromptPayButton(
@@ -209,7 +209,7 @@ void main() {
         )),
       );
       expect(find.text('Buy with'), findsNothing);
-      expect(find.byType(SvgPicture), findsOneWidget);
+      expect(find.byType(VectorGraphic), findsOneWidget);
 
       // PayPal at width 140dp collapses to medium (logo only, no text)
       await tester.pumpWidget(
@@ -222,7 +222,7 @@ void main() {
         )),
       );
       expect(find.text('Buy with'), findsNothing);
-      expect(find.byType(SvgPicture), findsNWidgets(2));
+      expect(find.byType(VectorGraphic), findsNWidgets(2));
 
       // PayPal at width 250dp displays full variant with text
       await tester.pumpWidget(
@@ -235,7 +235,7 @@ void main() {
         )),
       );
       expect(find.text('Buy with'), findsOneWidget);
-      expect(find.byType(SvgPicture), findsNWidgets(2));
+      expect(find.byType(VectorGraphic), findsNWidgets(2));
     });
   });
 }

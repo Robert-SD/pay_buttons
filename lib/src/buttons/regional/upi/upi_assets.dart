@@ -1,5 +1,6 @@
+import '../../../base/pay_button_vector.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 
 import 'upi_color.dart';
 
@@ -9,14 +10,14 @@ class UpiAssets {
 
   /// Renders the official UPI logo (wordmark with dual directional arrows).
   static Widget logo({required UpiColor color, double height = 24.0}) {
-    final String svg = switch (color) {
-      UpiColor.white => _upiLogoWhiteSvg,
-      UpiColor.black || UpiColor.navy => _upiLogoDarkSvg,
-      UpiColor.orange => _upiLogoOrangeSvg,
+    final VecBytesLoader loader = switch (color) {
+      UpiColor.white => _upiLogoWhiteVec,
+      UpiColor.black || UpiColor.navy => _upiLogoDarkVec,
+      UpiColor.orange => _upiLogoOrangeVec,
     };
 
-    return SvgPicture.string(
-      svg,
+    return VectorGraphic(
+      loader: loader,
       height: height,
       fit: BoxFit.contain,
     );
@@ -24,72 +25,69 @@ class UpiAssets {
 
   /// Renders the standalone UPI dual directional arrows emblem.
   static Widget emblem({required UpiColor color, double height = 24.0}) {
-    final String svg = switch (color) {
-      UpiColor.white || UpiColor.black || UpiColor.navy => _upiEmblemDefaultSvg,
-      UpiColor.orange => _upiEmblemOrangeSvg,
+    final VecBytesLoader loader = switch (color) {
+      UpiColor.white || UpiColor.black || UpiColor.navy => _upiEmblemDefaultVec,
+      UpiColor.orange => _upiEmblemOrangeVec,
     };
 
-    return SvgPicture.string(
-      svg,
+    return VectorGraphic(
+      loader: loader,
       height: height,
       fit: BoxFit.contain,
     );
   }
 
-  static const String _upiLogoWhiteSvg = '''
-<svg viewBox="520 200 372 103" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <g fill="#2E3138">
-    <g transform="translate(639.77002,294.63)">
-      <path d="m 0,0 c -0.96,3.84 -4.49,6.57 -8.49,6.57 h -100.73 c -2.72,0 -4.81,-0.96 -6.09,-2.89 -1.44,-1.92 -1.6,-4.16 -0.96,-6.88 l 24.659999,-88.439999 H -72.07 L -94.010002,-12.66 H -16.02 l 22.1,-78.979999 h 19.379999 z" />
-    </g>
-    <g transform="translate(791.90997,205.71001)">
-      <path d="m 0,0 c -1.28,-1.76 -3.37,-2.72 -6.25,-2.72 h -107.3 l -5.28,19.22 h 19.539999 v 0 h 77.990002 L -26.91,37.009998 h -77.99 v -0.16 h -19.54 l -16.17,58.64 h 19.38 l 10.89,-39.409996 h 87.76 c 2.719999,0 5.440001,-0.810002 7.84,-2.730004 2.41,-1.919998 4.01,-4.159999 4.81,-6.889999 L 0.8,7.21 C 1.6,4.33 1.44,1.92 0,0 Z" />
-    </g>
-    <path d="M 802.15997,300.72 H 782.62 l 27.05999,-98.05 h 19.53998 z" />
-  </g>
-  <path fill="#028C45" d="M 862.84998,202.83 887.67999,252.00999 835.63,301.20001 Z" />
-  <path fill="#F47920" d="m 845.56,202.83 24.65997,49.17999 -51.88995,49.19002 z" />
-</svg>''';
+  // BEGIN GENERATED VEC ASSETS
+  static const VecBytesLoader _upiLogoWhiteVec = VecBytesLoader(
+      'Yi2IAAEpAAC6QwAAzkIcODEu/wMAAP//HEWMAv8DAQD//xwgefT/AwIA//8bAAAADAAAAAAC'
+      'AQICAQEBAQEBAyIAAABAiu9Cj0K9Qrue7UKk8MRCX4/mQmZmykJfj95CZmbKQuLMKEFmZspC'
+      'ho/6QGZmykI+rrdA4XrIQny4jkC4nsRCAkhBQK7HwEKRCjdAzUy8QlQAYEAp3LZCuEfhQS1c'
+      'P0DSzD5CLVw/QIQUzkGk8KNCA4DPQqTwo0I2s/tCLVw/QOM6EUMtXD9AGwABABQAAAAAAgEB'
+      'AQEBAQEBAQEBAQECAgECAzYAAAB69IdDZ7i2QKNQh0P3zHxAHkWGQ1NcP0B61IRDU1w/QCdc'
+      'HkNTXD9AeRQZQxqusUG2nixDGq6xQbaeLEMarrFBJ5x6QxqusUH+/3RDSuEqQo0CJ0NK4SpC'
+      'jQInQ3M9KkJQeBNDcz0qQstMA0NnZspCE64WQ2dmykLqkSFD+Sh3QnlUeUP5KHdCywx8Q/ko'
+      'd0IdxX5DiOtzQsKVgENzPWxCPMqBQ1+PZEIJl4JDnJlbQnD9gkMXrlBC4FqIQ1y4TkFHwYhD'
+      '4qMgQcysiEMLKfRAevSHQ2e4tkAbAAIABQAAAAABAQEDCAAAAAAAAHoUjUOkcMlCXE+DQ6Rw'
+      'yUIK15BDSOEqQCicmkNI4SpAGwADAAQAAAAAAQEDBgAAAMxsq0O4HjVACte3QzsKUEKk0J1D'
+      'aGbKQhsABAAEAAAAAAEBAwYAAACux6JDuB41QCgcr0M7ClBCPiqVQ2hmykIwHgAAAAD//x4B'
+      'AAAA//8eAgAAAP//HgMAAQD//x4EAAIA//8=');
 
-  static const String _upiLogoDarkSvg = '''
-<svg viewBox="520 200 372 103" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <g fill="#FFFFFF">
-    <g transform="translate(639.77002,294.63)">
-      <path d="m 0,0 c -0.96,3.84 -4.49,6.57 -8.49,6.57 h -100.73 c -2.72,0 -4.81,-0.96 -6.09,-2.89 -1.44,-1.92 -1.6,-4.16 -0.96,-6.88 l 24.659999,-88.439999 H -72.07 L -94.010002,-12.66 H -16.02 l 22.1,-78.979999 h 19.379999 z" />
-    </g>
-    <g transform="translate(791.90997,205.71001)">
-      <path d="m 0,0 c -1.28,-1.76 -3.37,-2.72 -6.25,-2.72 h -107.3 l -5.28,19.22 h 19.539999 v 0 h 77.990002 L -26.91,37.009998 h -77.99 v -0.16 h -19.54 l -16.17,58.64 h 19.38 l 10.89,-39.409996 h 87.76 c 2.719999,0 5.440001,-0.810002 7.84,-2.730004 2.41,-1.919998 4.01,-4.159999 4.81,-6.889999 L 0.8,7.21 C 1.6,4.33 1.44,1.92 0,0 Z" />
-    </g>
-    <path d="M 802.15997,300.72 H 782.62 l 27.05999,-98.05 h 19.53998 z" />
-  </g>
-  <path fill="#028C45" d="M 862.84998,202.83 887.67999,252.00999 835.63,301.20001 Z" />
-  <path fill="#F47920" d="m 845.56,202.83 24.65997,49.17999 -51.88995,49.19002 z" />
-</svg>''';
+  static const VecBytesLoader _upiLogoDarkVec = VecBytesLoader(
+      'Yi2IAAEpAAC6QwAAzkIc/////wMAAP//HEWMAv8DAQD//xwgefT/AwIA//8bAAAADAAAAAAC'
+      'AQICAQEBAQEBAyIAAABAiu9Cj0K9Qrue7UKk8MRCX4/mQmZmykJfj95CZmbKQuLMKEFmZspC'
+      'ho/6QGZmykI+rrdA4XrIQny4jkC4nsRCAkhBQK7HwEKRCjdAzUy8QlQAYEAp3LZCuEfhQS1c'
+      'P0DSzD5CLVw/QIQUzkGk8KNCA4DPQqTwo0I2s/tCLVw/QOM6EUMtXD9AGwABABQAAAAAAgEB'
+      'AQEBAQEBAQEBAQECAgECAzYAAAB69IdDZ7i2QKNQh0P3zHxAHkWGQ1NcP0B61IRDU1w/QCdc'
+      'HkNTXD9AeRQZQxqusUG2nixDGq6xQbaeLEMarrFBJ5x6QxqusUH+/3RDSuEqQo0CJ0NK4SpC'
+      'jQInQ3M9KkJQeBNDcz0qQstMA0NnZspCE64WQ2dmykLqkSFD+Sh3QnlUeUP5KHdCywx8Q/ko'
+      'd0IdxX5DiOtzQsKVgENzPWxCPMqBQ1+PZEIJl4JDnJlbQnD9gkMXrlBC4FqIQ1y4TkFHwYhD'
+      '4qMgQcysiEMLKfRAevSHQ2e4tkAbAAIABQAAAAABAQEDCAAAAAAAAHoUjUOkcMlCXE+DQ6Rw'
+      'yUIK15BDSOEqQCicmkNI4SpAGwADAAQAAAAAAQEDBgAAAMxsq0O4HjVACte3QzsKUEKk0J1D'
+      'aGbKQhsABAAEAAAAAAEBAwYAAACux6JDuB41QCgcr0M7ClBCPiqVQ2hmykIwHgAAAAD//x4B'
+      'AAAA//8eAgAAAP//HgMAAQD//x4EAAIA//8=');
 
-  static const String _upiLogoOrangeSvg = '''
-<svg viewBox="520 200 372 103" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <g fill="#FFFFFF">
-    <g transform="translate(639.77002,294.63)">
-      <path d="m 0,0 c -0.96,3.84 -4.49,6.57 -8.49,6.57 h -100.73 c -2.72,0 -4.81,-0.96 -6.09,-2.89 -1.44,-1.92 -1.6,-4.16 -0.96,-6.88 l 24.659999,-88.439999 H -72.07 L -94.010002,-12.66 H -16.02 l 22.1,-78.979999 h 19.379999 z" />
-    </g>
-    <g transform="translate(791.90997,205.71001)">
-      <path d="m 0,0 c -1.28,-1.76 -3.37,-2.72 -6.25,-2.72 h -107.3 l -5.28,19.22 h 19.539999 v 0 h 77.990002 L -26.91,37.009998 h -77.99 v -0.16 h -19.54 l -16.17,58.64 h 19.38 l 10.89,-39.409996 h 87.76 c 2.719999,0 5.440001,-0.810002 7.84,-2.730004 2.41,-1.919998 4.01,-4.159999 4.81,-6.889999 L 0.8,7.21 C 1.6,4.33 1.44,1.92 0,0 Z" />
-    </g>
-    <path d="M 802.15997,300.72 H 782.62 l 27.05999,-98.05 h 19.53998 z" />
-  </g>
-  <path fill="#0B2545" d="M 862.84998,202.83 887.67999,252.00999 835.63,301.20001 Z" />
-  <path fill="#FFFFFF" d="m 845.56,202.83 24.65997,49.17999 -51.88995,49.19002 z" />
-</svg>''';
+  static const VecBytesLoader _upiLogoOrangeVec = VecBytesLoader(
+      'Yi2IAAEpAAC6QwAAzkIc/////wMAAP//HEUlC/8DAQD//xsAAAAMAAAAAAIBAgIBAQEBAQED'
+      'IgAAAAAAQIrvQo9CvUK7nu1CpPDEQl+P5kJmZspCX4/eQmZmykLizChBZmbKQoaP+kBmZspC'
+      'Pq63QOF6yEJ8uI5AuJ7EQgJIQUCux8BCkQo3QM1MvEJUAGBAKdy2QrhH4UEtXD9A0sw+Qi1c'
+      'P0CEFM5BpPCjQgOAz0Kk8KNCNrP7Qi1cP0DjOhFDLVw/QBsAAQAUAAAAAAIBAQEBAQEBAQEB'
+      'AQEBAgIBAgM2AAAAevSHQ2e4tkCjUIdD98x8QB5FhkNTXD9AetSEQ1NcP0AnXB5DU1w/QHkU'
+      'GUMarrFBtp4sQxqusUG2nixDGq6xQSecekMarrFB/v90Q0rhKkKNAidDSuEqQo0CJ0NzPSpC'
+      'UHgTQ3M9KkLLTANDZ2bKQhOuFkNnZspC6pEhQ/kod0J5VHlD+Sh3QssMfEP5KHdCHcV+Q4jr'
+      'c0LClYBDcz1sQjzKgUNfj2RCCZeCQ5yZW0Jw/YJDF65QQuBaiENcuE5BR8GIQ+KjIEHMrIhD'
+      'Cyn0QHr0h0NnuLZAGwACAAUAAAAAAQEBAwgAAAAAAAB6FI1DpHDJQlxPg0OkcMlCCteQQ0jh'
+      'KkAonJpDSOEqQBsAAwAEAAAAAAEBAwYAAADMbKtDuB41QArXt0M7ClBCpNCdQ2hmykIbAAQA'
+      'BAAAAAABAQMGAAAArseiQ7geNUAoHK9DOwpQQj4qlUNoZspCMB4AAAAA//8eAQAAAP//HgIA'
+      'AAD//x4DAAEA//8eBAAAAP//');
 
-  static const String _upiEmblemDefaultSvg = '''
-<svg viewBox="816 200 74 104" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path fill="#028C45" d="M 862.84998,202.83 887.67999,252.00999 835.63,301.20001 Z" />
-  <path fill="#F47920" d="m 845.56,202.83 24.65997,49.17999 -51.88995,49.19002 z" />
-</svg>''';
+  static const VecBytesLoader _upiEmblemDefaultVec = VecBytesLoader(
+      'Yi2IAAEpAACUQgAA0EIcRYwC/wMAAP//HCB59P8DAQD//xsAAAAEAAAAAAEBAwYAAAAAAGFm'
+      'O0K4HjVAKFyPQjsKUEI9Cp1BaGbKQhsAAQAEAAAAAAEBAwYAAADheuxBuB41QEDhWEI7ClBC'
+      'DB8VQGhmykIwHgAAAAD//x4BAAEA//8=');
 
-  static const String _upiEmblemOrangeSvg = '''
-<svg viewBox="816 200 74 104" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path fill="#0B2545" d="M 862.84998,202.83 887.67999,252.00999 835.63,301.20001 Z" />
-  <path fill="#FFFFFF" d="m 845.56,202.83 24.65997,49.17999 -51.88995,49.19002 z" />
-</svg>''';
+  static const VecBytesLoader _upiEmblemOrangeVec = VecBytesLoader(
+      'Yi2IAAEpAACUQgAA0EIcRSUL/wMAAP//HP////8DAQD//xsAAAAEAAAAAAEBAwYAAAAAAGFm'
+      'O0K4HjVAKFyPQjsKUEI9Cp1BaGbKQhsAAQAEAAAAAAEBAwYAAADheuxBuB41QEDhWEI7ClBC'
+      'DB8VQGhmykIwHgAAAAD//x4BAAEA//8=');
+  // END GENERATED VEC ASSETS
 }

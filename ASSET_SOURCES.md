@@ -8,31 +8,32 @@ See `TRADEMARKS.md` for the legal posture (non-affiliation, nominative fair use,
 
 | Button | Approach | Source | License / terms | Local path |
 |---|---|---|---|---|
-| PayPal / Pay Later | Inlined SVG | [@paypal/sdk-logos@2.3.7](https://github.com/paypal/paypal-sdk-logos/tree/v2.3.7) (`paylaterRebrand/mark.jsx`, `paypal/logo.jsx`) | Apache-2.0 | `lib/src/buttons/paypal/paypal_assets.dart` |
-| Klarna | Inlined SVG | [brand.klarna.com](https://brand.klarna.com/) | Klarna brand guidelines (proprietary) | `lib/src/buttons/klarna/klarna_assets.dart` |
-| Afterpay / Clearpay | Inlined SVG | [afterpay/sdk-android](https://github.com/afterpay/sdk-android) (`afterpay_lockup.xml`, `clearpay_lockup.xml`) | Apache-2.0 | `lib/src/buttons/afterpay/afterpay_assets.dart` |
-| Alipay | Inlined SVG | [File:Alipay logo (2020).svg (Wikipedia / Ant Group)](https://en.wikipedia.org/wiki/File:Alipay_logo_(2020).svg) | Ant Group trademark / nominative fair use | `lib/src/buttons/regional/alipay/alipay_assets.dart` |
-| WeChat Pay | Inlined SVG | [pay.weixin.qq.com](https://pay.weixin.qq.com/static/material/brand.shtml) | Tencent brand (proprietary) | `lib/src/buttons/regional/wechat_pay/wechat_pay_assets.dart` |
-| Pix | Inlined SVG | [bcb.gov.br Manual de Uso da Marca](https://www.bcb.gov.br/estabilidadefinanceira/pagamentosinstantaneos) | BCB mark (regulatory, proprietary) | `lib/src/buttons/regional/pix/pix_assets.dart` |
-| Wero | Inlined SVG | [wero-wallet.eu/brand-guidelines/checkout](https://wero-wallet.eu/brand-guidelines/checkout) (`Checkout-Card-Radius.svg`) | EPI brand guidelines | `lib/src/buttons/regional/wero/wero_assets.dart` |
-| iDEAL / Wero Migration | Inlined SVG | [ideal.nl/naar-wero](https://ideal.nl/naar-wero) & [CloudFront CDN](https://d1twnm33rljaon.cloudfront.net/Logos/iDEAL-Wero/iDEAL_Wero_Lockup_Yellow_Horizontal_RGB.svg) | Currence/EPI brand guidelines | `lib/src/buttons/regional/ideal/ideal_assets.dart` |
-| BLIK | Inlined SVG | [blik.com/en/for-business/materials-to-download](https://blik.com/en/for-business/materials-to-download) | PSP brand (proprietary) | `lib/src/buttons/regional/blik/blik_assets.dart` |
-| Bancontact | Inlined SVG | [bancontact.com](https://www.bancontact.com/en) | Bancontact Payconiq brand (proprietary) | `lib/src/buttons/regional/bancontact/bancontact_assets.dart` |
-| Bizum | Inlined SVG | [bizum.com](https://bizum.com/es/) | Bizum brand (proprietary) | `lib/src/buttons/regional/bizum/bizum_assets.dart` |
-| Vipps | Inlined SVG | [vipps.no](https://vipps.no) & [Vipps Checkout Button](https://checkout.vipps.no/checkout-button/v1/vipps-checkout-button.js) | Vipps MobilePay brand (proprietary) | `lib/src/buttons/regional/vipps/vipps_assets.dart` |
-| TWINT | Inlined SVG | [twint.ch/.../branding](https://www.twint.ch/en/business-customers/integration/branding/) | TWINT brand (proprietary) | `lib/src/buttons/regional/twint/twint_assets.dart` |
-| PayNow | Inlined SVG | [Official checkout CDN (`paynow.svg`)](https://www.abs.org.sg/consumer-banking/pay-now) | Singapore ABS standard | `lib/src/buttons/regional/paynow/paynow_assets.dart` |
-| PromptPay | Inlined SVG | [Bank of Thailand Thai QR standard (`Thai_QR_Logo.svg`)](https://www.bot.or.th/) | BOT regulatory standard | `lib/src/buttons/regional/promptpay/promptpay_assets.dart` |
-| OXXO | Inlined SVG | [oxxo.com/oxxopay](https://www.oxxo.com/oxxopay) | FEMSA/OXXO brand (proprietary) | `lib/src/buttons/regional/oxxo/oxxo_assets.dart` |
-| Boleto Bancário | Inlined SVG + Typography | Generic barcode vector geometry paired with Flutter typography (`PayButtonFonts.boleto`) | Open banking standard (FEBRABAN / BCB) | `lib/src/buttons/regional/boleto/boleto_assets.dart` |
-| UPI | Inlined SVG | [Wikimedia Commons: UPI Logo](https://commons.wikimedia.org/wiki/File:UPI_logo.svg) | NPCI national standard | `lib/src/buttons/regional/upi/upi_assets.dart` |
+| PayPal / Pay Later | Pre-compiled `.vec` | [@paypal/sdk-logos@2.3.7](https://github.com/paypal/paypal-sdk-logos/tree/v2.3.7) (`paylaterRebrand/mark.jsx`, `paypal/logo.jsx`) | Apache-2.0 | `lib/src/buttons/paypal/paypal_assets.dart` |
+| Klarna | Pre-compiled `.vec` | [brand.klarna.com](https://brand.klarna.com/) | Klarna brand guidelines (proprietary) | `lib/src/buttons/klarna/klarna_assets.dart` |
+| Afterpay / Clearpay | Pre-compiled `.vec` | [afterpay/sdk-android](https://github.com/afterpay/sdk-android) (`afterpay_lockup.xml`, `clearpay_lockup.xml`) | Apache-2.0 | `lib/src/buttons/afterpay/afterpay_assets.dart` |
+| Alipay | Pre-compiled `.vec` | [File:Alipay logo (2020).svg (Wikipedia / Ant Group)](https://en.wikipedia.org/wiki/File:Alipay_logo_(2020).svg) | Ant Group trademark / nominative fair use | `lib/src/buttons/regional/alipay/alipay_assets.dart` |
+| WeChat Pay | Pre-compiled `.vec` | [pay.weixin.qq.com](https://pay.weixin.qq.com/static/material/brand.shtml) | Tencent brand (proprietary) | `lib/src/buttons/regional/wechat_pay/wechat_pay_assets.dart` |
+| Pix | Pre-compiled `.vec` | [bcb.gov.br Manual de Uso da Marca](https://www.bcb.gov.br/estabilidadefinanceira/pagamentosinstantaneos) | BCB mark (regulatory, proprietary) | `lib/src/buttons/regional/pix/pix_assets.dart` |
+| Wero | Pre-compiled `.vec` | [wero-wallet.eu/brand-guidelines/checkout](https://wero-wallet.eu/brand-guidelines/checkout) (`Checkout-Card-Radius.svg`) | EPI brand guidelines | `lib/src/buttons/regional/wero/wero_assets.dart` |
+| iDEAL / Wero Migration | Pre-compiled `.vec` | [ideal.nl/naar-wero](https://ideal.nl/naar-wero) & [CloudFront CDN](https://d1twnm33rljaon.cloudfront.net/Logos/iDEAL-Wero/iDEAL_Wero_Lockup_Yellow_Horizontal_RGB.svg) | Currence/EPI brand guidelines | `lib/src/buttons/regional/ideal/ideal_assets.dart` |
+| BLIK | Pre-compiled `.vec` | [blik.com/en/for-business/materials-to-download](https://blik.com/en/for-business/materials-to-download) | PSP brand (proprietary) | `lib/src/buttons/regional/blik/blik_assets.dart` |
+| Bancontact | Pre-compiled `.vec` | [bancontact.com](https://www.bancontact.com/en) | Bancontact Payconiq brand (proprietary) | `lib/src/buttons/regional/bancontact/bancontact_assets.dart` |
+| Bizum | Pre-compiled `.vec` | [bizum.com](https://bizum.com/es/) | Bizum brand (proprietary) | `lib/src/buttons/regional/bizum/bizum_assets.dart` |
+| Vipps | Pre-compiled `.vec` | [vipps.no](https://vipps.no) & [Vipps Checkout Button](https://checkout.vipps.no/checkout-button/v1/vipps-checkout-button.js) | Vipps MobilePay brand (proprietary) | `lib/src/buttons/regional/vipps/vipps_assets.dart` |
+| TWINT | Pre-compiled `.vec` | [twint.ch/.../branding](https://www.twint.ch/en/business-customers/integration/branding/) | TWINT brand (proprietary) | `lib/src/buttons/regional/twint/twint_assets.dart` |
+| PayNow | Pre-compiled `.vec` | [Official checkout CDN (`paynow.svg`)](https://www.abs.org.sg/consumer-banking/pay-now) | Singapore ABS standard | `lib/src/buttons/regional/paynow/paynow_assets.dart` |
+| PromptPay | Pre-compiled `.vec` | [Bank of Thailand Thai QR standard (`Thai_QR_Logo.svg`)](https://www.bot.or.th/) | BOT regulatory standard | `lib/src/buttons/regional/promptpay/promptpay_assets.dart` |
+| OXXO | Pre-compiled `.vec` | [oxxo.com/oxxopay](https://www.oxxo.com/oxxopay) | FEMSA/OXXO brand (proprietary) | `lib/src/buttons/regional/oxxo/oxxo_assets.dart` |
+| Boleto Bancário | Pre-compiled `.vec` + Typography | Generic barcode vector geometry paired with Flutter typography (`PayButtonFonts.boleto`) | Open banking standard (FEBRABAN / BCB) | `lib/src/buttons/regional/boleto/boleto_assets.dart` |
+| UPI | Pre-compiled `.vec` | [Wikimedia Commons: UPI Logo](https://commons.wikimedia.org/wiki/File:UPI_logo.svg) | NPCI national standard | `lib/src/buttons/regional/upi/upi_assets.dart` |
 
 ## How to add / update an asset
 
 1. Obtain the official vector mark or specifications from the provider's official portal or open-source SDK repository (see matrix above).
-2. Maintain or update the vector code in the corresponding button folder under `lib/src/buttons/<folder>/`.
-3. Record the exact source URL, date, and license/terms in this file (update the matrix and add an entry under "Vendor log" below).
-4. Run `flutter test` and `flutter analyze` to ensure all brand lockup tests pass.
+2. Compile the downloaded SVG into a `VecBytesLoader` snippet using `dart run tool/compile_vec_assets.dart <path/to/logo.svg> [_constNameVec]`.
+3. Paste the generated `static const VecBytesLoader` constant into the corresponding `lib/src/buttons/<folder>/*_assets.dart` file (raw `.svg` files are not checked into the repository).
+4. Record the exact source URL, date, and license/terms in this file (update the matrix and add an entry under "Vendor log" below).
+5. Run `flutter test` and `flutter analyze` to ensure all brand lockup tests pass.
 
 ## Vendor log
 

@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
+    // Kotlin is compiled by AGP's built-in Kotlin support, so no kotlin-android plugin is used.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -38,11 +39,8 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
-}
+// Kotlin is compiled by AGP's built-in Kotlin support (AGP 9+); its jvmTarget
+// defaults to `android.compileOptions.targetCompatibility` (Java 17 above).
 
 flutter {
     source = "../.."
