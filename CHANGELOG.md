@@ -1,3 +1,12 @@
+## 0.3.0
+
+* **New `VippsButton` (Norway & Nordics)**: Added official Vipps payment button (`VippsButton`, `VippsColor`, `VippsShape`, `VippsAssets`, and `PayButtonFonts.vipps`) supporting `orange`, `white`, and `black` variants — bringing the library to 19 payment buttons.
+* **Pre-compiled `.vec` vector assets (`vector_graphics`)**: Migrated all 19 payment button logos from runtime `flutter_svg` XML parsing to pre-compiled `.vec` binary payloads rendered via `VectorGraphic`.
+    * **Tree-shakeable & synchronous loading**: Added internal `VecBytesLoader` (`lib/src/base/pay_button_vector.dart`) with decoded byte caching and `SynchronousFuture<ByteData>` resolution, storing each provider logo as a `static const VecBytesLoader` so unused payment providers are tree-shaken out of compiled app bundles.
+    * **Lighter runtime dependency footprint**: Replaced `flutter_svg` with `vector_graphics: ^1.1.18` in `dependencies` (and `vector_graphics_compiler: ^1.1.18` in `dev_dependencies`), removing `flutter_svg`, `xml`, and `petitparser` from consumer apps.
+* **Rendering performance**: Added `RepaintBoundary` isolation in `PayButton` to keep vector logos from repainting during hover and press overlay animations.
+* **Example app & tooling**: Upgraded the live web catalog to Wasm (`flutter build web --wasm`) with an updated pill catalog preview, added a standalone `.vec` compiler CLI (`tool/compile_vec_assets.dart`, excluded from pub.dev tarballs via `.pubignore`), and migrated `example/android` to AGP 9 built-in Kotlin.
+
 ## 0.2.0
 
 * **Material-free architecture**: Migrated the entire library from the deprecated `package:flutter/material.dart` to pure `package:flutter/widgets.dart`, keeping broad Flutter SDK support (`>=3.27.0`) while achieving full compatibility with Flutter 3.50+ (`material_ui`), `CupertinoApp`, and `WidgetsApp`.
