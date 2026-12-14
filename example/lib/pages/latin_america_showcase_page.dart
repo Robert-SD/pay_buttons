@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
-import '../showcase/showcase_controls.dart';
 import '../showcase/showcase_feedback.dart';
 import '../showcase/showcase_page.dart';
 import '../showcase/showcase_section.dart';
@@ -269,137 +268,159 @@ class _LatinAmericaPlaygroundSectionState
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 16,
-          runSpacing: 12,
-          children: <Widget>[
-            ShowcaseDropdown<PayButtonVariant>(
-              label: 'Variant',
-              value: _variant,
-              items: PayButtonVariant.values,
-              onChanged: (PayButtonVariant value) =>
-                  setState(() => _variant = value),
-            ),
-            ShowcaseDropdown<PayButtonTextPosition>(
-              label: 'Text Position',
-              value: _textPosition,
-              items: PayButtonTextPosition.values,
-              onChanged: (PayButtonTextPosition value) =>
-                  setState(() => _textPosition = value),
-            ),
-          ],
+        _enumField<PayButtonVariant>(
+          label: 'Variant',
+          value: _variant,
+          items: PayButtonVariant.values,
+          onChanged: (PayButtonVariant value) =>
+              setState(() => _variant = value),
+        ),
+        const SizedBox(height: 12),
+        _enumField<PayButtonTextPosition>(
+          label: 'Text Position',
+          value: _textPosition,
+          items: PayButtonTextPosition.values,
+          onChanged: (PayButtonTextPosition value) =>
+              setState(() => _textPosition = value),
         ),
         const SizedBox(height: 16),
-        ShowcaseSlider(
-          label: 'Height:',
+        Text('Height: ${_height.toStringAsFixed(0)} dp'),
+        Slider(
           value: _height,
           min: 36,
           max: 64,
           divisions: 28,
           onChanged: (double value) => setState(() => _height = value),
         ),
-        const SizedBox(height: 8),
-        ShowcaseChipGroup(
-          children: <Widget>[
-            ShowcaseToggleChip(
-              label: 'Full Width',
-              selected: _fullWidth,
-              onChanged: (bool value) => setState(() => _fullWidth = value),
-            ),
-            ShowcaseToggleChip(
-              label: 'Loading Indicator',
-              selected: _isLoading,
-              onChanged: (bool value) => setState(() => _isLoading = value),
-            ),
-            ShowcaseToggleChip(
-              label: 'Enabled',
-              selected: _enabled,
-              onChanged: (bool value) => setState(() => _enabled = value),
-            ),
-          ],
+        SwitchListTile(
+          title: const Text('Full Width'),
+          value: _fullWidth,
+          onChanged: (bool value) => setState(() => _fullWidth = value),
+        ),
+        SwitchListTile(
+          title: const Text('Loading Indicator'),
+          value: _isLoading,
+          onChanged: (bool value) => setState(() => _isLoading = value),
+        ),
+        SwitchListTile(
+          title: const Text('Enabled'),
+          value: _enabled,
+          onChanged: (bool value) => setState(() => _enabled = value),
         ),
       ],
+    );
+  }
+
+  Widget _enumField<T extends Enum>({
+    required String label,
+    required T value,
+    required List<T> items,
+    required ValueChanged<T> onChanged,
+  }) {
+    return DropdownButtonFormField<T>(
+      initialValue: value,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      items: items
+          .map(
+            (T item) =>
+                DropdownMenuItem<T>(value: item, child: Text(item.name)),
+          )
+          .toList(growable: false),
+      onChanged: (T? selected) {
+        if (selected != null) onChanged(selected);
+      },
+    );
+  }
+
+  Widget _textField({
+    required String label,
+    required TextEditingController controller,
+  }) {
+    return TextField(
+      controller: controller,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: (String _) => setState(() {}),
     );
   }
 
   Widget _buildChampionSpecificControls() {
     switch (_selectedChampion) {
       case LatinChampion.pix:
-        return Wrap(
-          spacing: 16,
-          runSpacing: 12,
+        return Column(
           children: <Widget>[
-            ShowcaseDropdown<PixColor>(
+            _enumField<PixColor>(
               label: 'Color Theme',
               value: _pixColor,
               items: PixColor.values,
               onChanged: (PixColor value) => setState(() => _pixColor = value),
             ),
-            ShowcaseDropdown<PixShape>(
+            const SizedBox(height: 12),
+            _enumField<PixShape>(
               label: 'Shape',
               value: _pixShape,
               items: PixShape.values,
               onChanged: (PixShape value) => setState(() => _pixShape = value),
             ),
-            ShowcaseTextInput(
+            const SizedBox(height: 12),
+            _textField(
               label: 'Button Text (Empty for Logo-Only)',
               controller: _pixTextController,
-              width: 260,
-              onChanged: (String value) => setState(() {}),
             ),
           ],
         );
       case LatinChampion.oxxo:
-        return Wrap(
-          spacing: 16,
-          runSpacing: 12,
+        return Column(
           children: <Widget>[
-            ShowcaseDropdown<OxxoColor>(
+            _enumField<OxxoColor>(
               label: 'Color Theme',
               value: _oxxoColor,
               items: OxxoColor.values,
               onChanged: (OxxoColor value) =>
                   setState(() => _oxxoColor = value),
             ),
-            ShowcaseDropdown<OxxoShape>(
+            const SizedBox(height: 12),
+            _enumField<OxxoShape>(
               label: 'Shape',
               value: _oxxoShape,
               items: OxxoShape.values,
               onChanged: (OxxoShape value) =>
                   setState(() => _oxxoShape = value),
             ),
-            ShowcaseTextInput(
+            const SizedBox(height: 12),
+            _textField(
               label: 'Button Text (Empty for Logo-Only)',
               controller: _oxxoTextController,
-              width: 260,
-              onChanged: (String value) => setState(() {}),
             ),
           ],
         );
       case LatinChampion.boleto:
-        return Wrap(
-          spacing: 16,
-          runSpacing: 12,
+        return Column(
           children: <Widget>[
-            ShowcaseDropdown<BoletoColor>(
+            _enumField<BoletoColor>(
               label: 'Color Theme',
               value: _boletoColor,
               items: BoletoColor.values,
               onChanged: (BoletoColor value) =>
                   setState(() => _boletoColor = value),
             ),
-            ShowcaseDropdown<BoletoShape>(
+            const SizedBox(height: 12),
+            _enumField<BoletoShape>(
               label: 'Shape',
               value: _boletoShape,
               items: BoletoShape.values,
               onChanged: (BoletoShape value) =>
                   setState(() => _boletoShape = value),
             ),
-            ShowcaseTextInput(
+            const SizedBox(height: 12),
+            _textField(
               label: 'Button Text (Empty for Logo-Only)',
               controller: _boletoTextController,
-              width: 260,
-              onChanged: (String value) => setState(() {}),
             ),
           ],
         );

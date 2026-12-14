@@ -84,6 +84,22 @@ void main() {
     );
   });
 
+  testWidgets('champion selection drives the gallery sections', (
+    WidgetTester tester,
+  ) async {
+    _setViewport(tester, const Size(1440, 3000));
+    await tester.pumpWidget(_host(const EuropeanChampionsShowcasePage()));
+
+    expect(find.text('Wero Gallery'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'BLIK (Poland)'));
+    await tester.pump();
+
+    expect(find.text('BLIK Gallery'), findsOneWidget);
+    expect(find.text('Wero Gallery'), findsNothing);
+    expect(find.text('BLIK Playground'), findsOneWidget);
+  });
+
   for (final (String name, Widget page) in <(String, Widget)>[
     ('PayPal', const PayPalShowcasePage()),
     ('Klarna', const KlarnaShowcasePage()),

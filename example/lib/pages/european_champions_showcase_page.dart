@@ -20,7 +20,7 @@ enum RegionalChampion {
 }
 
 /// European regional champions showcase route.
-class EuropeanChampionsShowcasePage extends StatelessWidget {
+class EuropeanChampionsShowcasePage extends StatefulWidget {
   /// Creates the European regional champions showcase page.
   const EuropeanChampionsShowcasePage({
     super.key,
@@ -31,26 +31,67 @@ class EuropeanChampionsShowcasePage extends StatelessWidget {
   final RegionalChampion initialChampion;
 
   @override
+  State<EuropeanChampionsShowcasePage> createState() =>
+      _EuropeanChampionsShowcasePageState();
+}
+
+class _EuropeanChampionsShowcasePageState
+    extends State<EuropeanChampionsShowcasePage> {
+  late final ValueNotifier<RegionalChampion> _selection =
+      ValueNotifier<RegionalChampion>(widget.initialChampion);
+
+  @override
+  void dispose() {
+    _selection.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ShowcasePage(
-      title: 'European Regional Champions',
-      padding: const EdgeInsets.all(20),
-      sections: <Widget>[
-        const EuropeanQuickOverviewSection(),
-        const SizedBox(height: 28),
-        const Divider(),
-        const SizedBox(height: 20),
-        EuropeanPlaygroundSection(initialChampion: initialChampion),
-        const SizedBox(height: 32),
-        const Divider(),
-        const SizedBox(height: 24),
-        const EuropeanGallerySection(),
-        const SizedBox(height: 32),
-        const Divider(),
-        const SizedBox(height: 24),
-        const EuropeanSizeGallerySection(),
-      ],
+    return ChampionSelectionScope(
+      selection: _selection,
+      child: ShowcasePage(
+        title: 'European Regional Champions',
+        padding: const EdgeInsets.all(20),
+        sections: <Widget>[
+          const EuropeanQuickOverviewSection(),
+          const SizedBox(height: 28),
+          const Divider(),
+          const SizedBox(height: 20),
+          EuropeanPlaygroundSection(initialChampion: widget.initialChampion),
+          const SizedBox(height: 32),
+          const Divider(),
+          const SizedBox(height: 24),
+          const EuropeanGallerySection(),
+          const SizedBox(height: 32),
+          const Divider(),
+          const SizedBox(height: 24),
+          const EuropeanSizeGallerySection(),
+        ],
+      ),
     );
+  }
+}
+
+/// Shares the selected regional champion with every section of the route.
+class ChampionSelectionScope
+    extends InheritedNotifier<ValueNotifier<RegionalChampion>> {
+  /// Creates the scope.
+  const ChampionSelectionScope({
+    required ValueNotifier<RegionalChampion> selection,
+    required super.child,
+    super.key,
+  }) : super(notifier: selection);
+
+  /// Current selection, and registers the caller for updates.
+  static ValueNotifier<RegionalChampion> of(BuildContext context) {
+    final ChampionSelectionScope? scope = context
+        .dependOnInheritedWidgetOfExactType<ChampionSelectionScope>();
+    assert(
+      scope != null,
+      'ChampionSelectionScope is missing above this widget',
+    );
+    return scope!.notifier!;
   }
 }
 
@@ -137,6 +178,11 @@ class EuropeanPlaygroundSection extends StatefulWidget {
 
 class _EuropeanPlaygroundSectionState extends State<EuropeanPlaygroundSection> {
   late RegionalChampion _selectedChampion = widget.initialChampion;
+
+  void _selectChampion(RegionalChampion champion) {
+    setState(() => _selectedChampion = champion);
+    ChampionSelectionScope.of(context).value = champion;
+  }
 
   PayButtonVariant _variant = PayButtonVariant.responsive;
   PayButtonTextPosition _textPosition = PayButtonTextPosition.leading;
@@ -324,7 +370,7 @@ class _EuropeanPlaygroundSectionState extends State<EuropeanPlaygroundSection> {
               selected: isSelected,
               onSelected: (selected) {
                 if (selected) {
-                  setState(() => _selectedChampion = champ);
+                  _selectChampion(champ);
                 }
               },
             ),
@@ -698,20 +744,16 @@ class EuropeanGallerySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final RegionalChampion champion = ChampionSelectionScope.of(context).value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        for (final RegionalChampion champion
-            in RegionalChampion.values) ...<Widget>[
-          if (champion != RegionalChampion.values.first)
-            const SizedBox(height: 32),
-          ShowcaseSectionHeader(
-            title: '${champion.title} Gallery',
-            description: 'Visual matrix across available styles and shapes.',
-          ),
-          const SizedBox(height: 16),
-          _buildChampionGallery(champion),
-        ],
+        ShowcaseSectionHeader(
+          title: '${champion.title} Gallery',
+          description: 'Visual matrix across available styles and shapes.',
+        ),
+        const SizedBox(height: 16),
+        _buildChampionGallery(champion),
       ],
     );
   }
@@ -962,22 +1004,18 @@ class EuropeanSizeGallerySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final RegionalChampion champion = ChampionSelectionScope.of(context).value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        for (final RegionalChampion champion
-            in RegionalChampion.values) ...<Widget>[
-          if (champion != RegionalChampion.values.first)
-            const SizedBox(height: 32),
-          ShowcaseSectionHeader(
-            title: 'Small & Medium Size Variants',
-            description:
-                'Compact icon and medium size variations for '
-                '${champion.title}.',
-          ),
-          const SizedBox(height: 16),
-          _buildSizeTile(context, champion),
-        ],
+        ShowcaseSectionHeader(
+          title: 'Small & Medium Size Variants',
+          description:
+              'Compact icon and medium size variations for '
+              '${champion.title}.',
+        ),
+        const SizedBox(height: 16),
+        _buildSizeTile(context, champion),
       ],
     );
   }
