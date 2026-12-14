@@ -1,15 +1,44 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
-class PayPalShowcasePage extends StatefulWidget {
+import '../showcase/showcase_controls.dart';
+import '../showcase/showcase_feedback.dart';
+import '../showcase/showcase_page.dart';
+import '../showcase/showcase_section.dart';
+
+/// PayPal (and Pay Later) showcase route.
+class PayPalShowcasePage extends StatelessWidget {
+  /// Creates the PayPal showcase page.
   const PayPalShowcasePage({super.key});
 
   @override
-  State<PayPalShowcasePage> createState() => _PayPalShowcasePageState();
+  Widget build(BuildContext context) {
+    return const ShowcasePage(
+      title: 'PayPal Buttons Showcase',
+      sections: <Widget>[
+        PayPalPlaygroundSection(),
+        ShowcaseDivider(),
+        PayPalColorGallerySection(),
+        ShowcaseDivider(),
+        PayPalPayLaterSection(),
+        ShowcaseDivider(),
+        PayPalSizeGallerySection(),
+      ],
+    );
+  }
 }
 
-class _PayPalShowcasePageState extends State<PayPalShowcasePage> {
-  // Playground state
+/// Live playground: all PayPal button parameters are adjustable in place.
+class PayPalPlaygroundSection extends StatefulWidget {
+  /// Creates the playground section.
+  const PayPalPlaygroundSection({super.key});
+
+  @override
+  State<PayPalPlaygroundSection> createState() =>
+      _PayPalPlaygroundSectionState();
+}
+
+class _PayPalPlaygroundSectionState extends State<PayPalPlaygroundSection> {
   PayPalColor _color = PayPalColor.gold;
   PayPalShape _shape = PayPalShape.pill;
   String? _text = 'Checkout';
@@ -35,322 +64,191 @@ class _PayPalShowcasePageState extends State<PayPalShowcasePage> {
   }
 
   void _handlePayPress() {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'PayPal button triggered (${_color.name}, ${_shape.name})',
-        ),
-        backgroundColor: const Color(0xFF003087),
-        duration: const Duration(seconds: 2),
-      ),
+    ShowcaseFeedback.show(
+      context,
+      'PayPal button triggered (${_color.name}, ${_shape.name})',
+      background: const Color(0xFF003087),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('PayPal Buttons Showcase')),
-      body: ListView(
-        padding: const EdgeInsets.all(20.0),
-        children: [
-          // 1. Interactive Playground
-          _buildPlaygroundSection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
+    return ShowcaseSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const ShowcaseSectionHeader(
+            title: 'Interactive Playground',
+            icon: Icons.tune,
+            iconColor: Color(0xFF003087),
+            description:
+                'Customize parameters in real-time and observe '
+                'behavior.',
+          ),
           const SizedBox(height: 24),
-
-          // 2. All Variants Gallery Grid
-          _buildGallerySection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
+          ShowcasePreview(
+            background: _color == PayPalColor.white
+                ? const Color(0xFF232F3E)
+                : const Color(0xFFF7F9FA),
+            child: PayPalButton(
+              onPressed: _enabled ? _handlePayPress : null,
+              isLoading: _isLoading,
+              enabled: _enabled,
+              color: _color,
+              shape: _shape,
+              text: _text,
+              variant: _variant,
+              textPosition: _textPosition,
+              height: _height,
+              width: _fullWidth ? double.infinity : null,
+              elevation: _elevation,
+            ),
+          ),
           const SizedBox(height: 24),
-
-          // 3. Dedicated Pay Later Showcase
-          _buildPayLaterSection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 24),
-
-          // 4. Small & Medium Examples
-          _buildSmallAndMediumSection(),
+          Wrap(
+            spacing: 16,
+            runSpacing: 12,
+            children: <Widget>[
+              ShowcaseDropdown<PayPalColor>(
+                label: 'Color',
+                value: _color,
+                items: PayPalColor.values,
+                onChanged: (PayPalColor value) =>
+                    setState(() => _color = value),
+              ),
+              ShowcaseDropdown<PayPalShape>(
+                label: 'Shape',
+                value: _shape,
+                items: PayPalShape.values,
+                onChanged: (PayPalShape value) =>
+                    setState(() => _shape = value),
+              ),
+              ShowcaseDropdown<PayButtonVariant>(
+                label: 'Variant',
+                value: _variant,
+                items: PayButtonVariant.values,
+                onChanged: (PayButtonVariant value) =>
+                    setState(() => _variant = value),
+              ),
+              ShowcaseDropdown<PayButtonTextPosition>(
+                label: 'Text Pos',
+                value: _textPosition,
+                items: PayButtonTextPosition.values,
+                onChanged: (PayButtonTextPosition value) =>
+                    setState(() => _textPosition = value),
+              ),
+              ShowcaseTextInput(
+                label: 'Custom Text (empty = logo only)',
+                controller: _textController,
+                onChanged: (String value) =>
+                    setState(() => _text = value.isEmpty ? null : value),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ShowcaseChipGroup(
+            children: <Widget>[
+              ShowcaseToggleChip(
+                label: 'Loading Spinner',
+                selected: _isLoading,
+                onChanged: (bool value) => setState(() => _isLoading = value),
+              ),
+              ShowcaseToggleChip(
+                label: 'Enabled',
+                selected: _enabled,
+                onChanged: (bool value) => setState(() => _enabled = value),
+              ),
+              ShowcaseToggleChip(
+                label: 'Full Width',
+                selected: _fullWidth,
+                onChanged: (bool value) => setState(() => _fullWidth = value),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ShowcaseSlider(
+            label: 'Height:',
+            value: _height,
+            min: 40.0,
+            max: 60.0,
+            divisions: 10,
+            onChanged: (double value) => setState(() => _height = value),
+          ),
+          ShowcaseSlider(
+            label: 'Elevation:',
+            value: _elevation,
+            min: 0.0,
+            max: 8.0,
+            divisions: 8,
+            onChanged: (double value) => setState(() => _elevation = value),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildPlaygroundSection() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.tune, color: Color(0xFF003087)),
-                const SizedBox(width: 8),
-                Text(
-                  'Interactive Playground',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
+/// Every PayPal brand color in both pill and rounded shapes.
+class PayPalColorGallerySection extends StatelessWidget {
+  /// Creates the color gallery.
+  const PayPalColorGallerySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() =>
+        ShowcaseFeedback.show(context, 'PayPal button triggered (gallery)');
+
+    return ShowcaseGallerySection(
+      title: 'Brand Color Variants (Pill & Rounded)',
+      description: 'Side-by-side verification of all supported color schemes.',
+      children: <Widget>[
+        for (final PayPalColor color in PayPalColor.values)
+          ShowcaseTile(
+            background: color == PayPalColor.white
+                ? const Color(0xFF1E293B)
+                : Colors.white,
+            label: 'Color: ${color.name.toUpperCase()}',
+            labelColor: color == PayPalColor.white
+                ? Colors.white70
+                : Colors.black87,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                PayPalButton(
+                  onPressed: handlePress,
+                  color: color,
+                  shape: PayPalShape.pill,
+                  text: 'Checkout',
+                ),
+                const SizedBox(height: 10),
+                PayPalButton(
+                  onPressed: handlePress,
+                  color: color,
+                  shape: PayPalShape.rounded,
+                  text: 'Checkout',
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Customize parameters in real-time and observe behavior.',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 24),
-
-            // Live Preview Box
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-              decoration: BoxDecoration(
-                color: _color == PayPalColor.white
-                    ? const Color(0xFF232F3E)
-                    : const Color(0xFFF7F9FA),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Center(
-                child: PayPalButton(
-                  onPressed: _enabled ? _handlePayPress : null,
-                  isLoading: _isLoading,
-                  enabled: _enabled,
-                  color: _color,
-                  shape: _shape,
-                  text: _text,
-                  variant: _variant,
-                  textPosition: _textPosition,
-                  height: _height,
-                  width: _fullWidth ? double.infinity : null,
-                  elevation: _elevation,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Controls
-            Wrap(
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                // Color Picker
-                DropdownButton<PayPalColor>(
-                  value: _color,
-                  items: PayPalColor.values.map((c) {
-                    return DropdownMenuItem(
-                      value: c,
-                      child: Text('Color: ${c.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _color = val);
-                  },
-                ),
-
-                // Shape Picker
-                DropdownButton<PayPalShape>(
-                  value: _shape,
-                  items: PayPalShape.values.map((s) {
-                    return DropdownMenuItem(
-                      value: s,
-                      child: Text('Shape: ${s.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _shape = val);
-                  },
-                ),
-
-                // Variant Picker
-                DropdownButton<PayButtonVariant>(
-                  value: _variant,
-                  items: PayButtonVariant.values.map((v) {
-                    return DropdownMenuItem(
-                      value: v,
-                      child: Text('Variant: ${v.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _variant = val);
-                  },
-                ),
-
-                // Text Position Picker
-                DropdownButton<PayButtonTextPosition>(
-                  value: _textPosition,
-                  items: PayButtonTextPosition.values.map((p) {
-                    return DropdownMenuItem(
-                      value: p,
-                      child: Text('Text Pos: ${p.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _textPosition = val);
-                  },
-                ),
-
-                // Custom Text Input
-                SizedBox(
-                  width: 200,
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      labelText: 'Custom Text (empty = logo only)',
-                      isDense: true,
-                    ),
-                    controller: _textController,
-                    onChanged: (val) {
-                      setState(() => _text = val.isEmpty ? null : val);
-                    },
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Switches
-            Wrap(
-              spacing: 24,
-              runSpacing: 8,
-              children: [
-                FilterChip(
-                  label: const Text('Loading Spinner'),
-                  selected: _isLoading,
-                  onSelected: (val) => setState(() => _isLoading = val),
-                ),
-                FilterChip(
-                  label: const Text('Enabled'),
-                  selected: _enabled,
-                  onSelected: (val) => setState(() => _enabled = val),
-                ),
-                FilterChip(
-                  label: const Text('Full Width'),
-                  selected: _fullWidth,
-                  onSelected: (val) => setState(() => _fullWidth = val),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Sliders
-            Row(
-              children: [
-                const SizedBox(width: 80, child: Text('Height:')),
-                Expanded(
-                  child: Slider(
-                    value: _height,
-                    min: 40.0,
-                    max: 60.0,
-                    divisions: 10,
-                    label: '${_height.round()} dp',
-                    onChanged: (val) => setState(() => _height = val),
-                  ),
-                ),
-                Text('${_height.round()} dp'),
-              ],
-            ),
-            Row(
-              children: [
-                const SizedBox(width: 80, child: Text('Elevation:')),
-                Expanded(
-                  child: Slider(
-                    value: _elevation,
-                    min: 0.0,
-                    max: 8.0,
-                    divisions: 8,
-                    label: '${_elevation.round()} dp',
-                    onChanged: (val) => setState(() => _elevation = val),
-                  ),
-                ),
-                Text('${_elevation.round()} dp'),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGallerySection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Brand Color Variants (Pill & Rounded)',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Side-by-side verification of all supported color schemes.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: PayPalColor.values.map((color) {
-            return Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: color == PayPalColor.white
-                    ? const Color(0xFF1E293B)
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Color: ${color.name.toUpperCase()}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      color: color == PayPalColor.white
-                          ? Colors.white70
-                          : Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  PayPalButton(
-                    onPressed: _handlePayPress,
-                    color: color,
-                    shape: PayPalShape.pill,
-                    text: 'Checkout',
-                  ),
-                  const SizedBox(height: 10),
-                  PayPalButton(
-                    onPressed: _handlePayPress,
-                    color: color,
-                    shape: PayPalShape.rounded,
-                    text: 'Checkout',
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-        ),
+          ),
       ],
     );
   }
+}
 
-  Widget _buildPayLaterSection() {
+/// Dedicated Pay Later installment buttons.
+class PayPalPayLaterSection extends StatelessWidget {
+  /// Creates the Pay Later section.
+  const PayPalPayLaterSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() =>
+        ShowcaseFeedback.show(context, 'PayPal Pay Later triggered');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         Text(
           'PayPal Pay Later Specialization',
           style: Theme.of(context).textTheme.titleLarge
@@ -365,19 +263,19 @@ class _PayPalShowcasePageState extends State<PayPalShowcasePage> {
         Wrap(
           spacing: 16,
           runSpacing: 12,
-          children: [
+          children: <Widget>[
             PayPalPayLaterButton(
-              onPressed: _handlePayPress,
+              onPressed: handlePress,
               color: PayPalColor.white,
               text: 'Pay Later',
             ),
             PayPalPayLaterButton(
-              onPressed: _handlePayPress,
+              onPressed: handlePress,
               color: PayPalColor.gold,
               text: 'Später bezahlen',
             ),
             PayPalPayLaterButton(
-              onPressed: _handlePayPress,
+              onPressed: handlePress,
               color: PayPalColor.blue,
               text: '4x sans frais',
             ),
@@ -386,75 +284,38 @@ class _PayPalShowcasePageState extends State<PayPalShowcasePage> {
       ],
     );
   }
+}
 
-  Widget _buildSmallAndMediumSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Small & Medium Size Variants',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
+/// Compact monogram and logo-only size variants.
+class PayPalSizeGallerySection extends StatelessWidget {
+  /// Creates the size gallery.
+  const PayPalSizeGallerySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() =>
+        ShowcaseFeedback.show(context, 'PayPal button triggered (size)');
+
+    return ShowcaseGallerySection(
+      title: 'Small & Medium Size Variants',
+      description:
           'Compact monogram icon and medium logo-only size variations.',
-          style: TextStyle(color: Colors.grey.shade600),
+      children: <Widget>[
+        ShowcaseTile(
+          label: 'Medium (Logo only)',
+          child: PayPalButton(
+            onPressed: handlePress,
+            variant: PayButtonVariant.medium,
+            width: 140,
+          ),
         ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Medium (Logo only)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  PayPalButton(
-                    onPressed: _handlePayPress,
-                    variant: PayButtonVariant.medium,
-                    width: 140,
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Small / Compact (Monogram)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  PayPalButton(
-                    onPressed: _handlePayPress,
-                    variant: PayButtonVariant.compact,
-                    width: 52,
-                  ),
-                ],
-              ),
-            ),
-          ],
+        ShowcaseTile(
+          label: 'Small / Compact (Monogram)',
+          child: PayPalButton(
+            onPressed: handlePress,
+            variant: PayButtonVariant.compact,
+            width: 52,
+          ),
         ),
       ],
     );

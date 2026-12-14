@@ -1,15 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
-class AfterpayShowcasePage extends StatefulWidget {
+import '../showcase/showcase_controls.dart';
+import '../showcase/showcase_feedback.dart';
+import '../showcase/showcase_page.dart';
+import '../showcase/showcase_section.dart';
+
+/// Afterpay / Clearpay showcase route.
+class AfterpayShowcasePage extends StatelessWidget {
+  /// Creates the Afterpay showcase page.
   const AfterpayShowcasePage({super.key});
 
   @override
-  State<AfterpayShowcasePage> createState() => _AfterpayShowcasePageState();
+  Widget build(BuildContext context) {
+    return const ShowcasePage(
+      title: 'Afterpay / Clearpay Showcase',
+      sections: <Widget>[
+        AfterpayPlaygroundSection(),
+        ShowcaseDivider(),
+        AfterpayColorGallerySection(),
+        ShowcaseDivider(),
+        AfterpayRegionalSection(),
+        ShowcaseDivider(),
+        AfterpayLocalizedSection(),
+        ShowcaseDivider(),
+        AfterpaySizeGallerySection(),
+      ],
+    );
+  }
 }
 
-class _AfterpayShowcasePageState extends State<AfterpayShowcasePage> {
-  // Playground state
+/// Live playground: all Afterpay button parameters are adjustable in place.
+class AfterpayPlaygroundSection extends StatefulWidget {
+  /// Creates the playground section.
+  const AfterpayPlaygroundSection({super.key});
+
+  @override
+  State<AfterpayPlaygroundSection> createState() =>
+      _AfterpayPlaygroundSectionState();
+}
+
+class _AfterpayPlaygroundSectionState extends State<AfterpayPlaygroundSection> {
   AfterpayColor _color = AfterpayColor.mint;
   AfterpayShape _shape = AfterpayShape.rounded;
   AfterpayBrand _brand = AfterpayBrand.afterpay;
@@ -36,375 +67,237 @@ class _AfterpayShowcasePageState extends State<AfterpayShowcasePage> {
   }
 
   void _handlePayPress() {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${_brand.displayName} button triggered (${_color.name}, ${_shape.name})',
-        ),
-        backgroundColor: const Color(0xFF000000),
-        duration: const Duration(seconds: 2),
-      ),
+    ShowcaseFeedback.show(
+      context,
+      '${_brand.displayName} button triggered (${_color.name}, ${_shape.name})',
+      background: const Color(0xFF000000),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Afterpay / Clearpay Showcase')),
-      body: ListView(
-        padding: const EdgeInsets.all(20.0),
-        children: [
-          // 1. Interactive Playground
-          _buildPlaygroundSection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
+    return ShowcaseSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const ShowcaseSectionHeader(
+            title: 'Interactive Playground',
+            icon: Icons.tune,
+            iconColor: Color(0xFF00C785),
+            description:
+                'Customize parameters in real-time and observe behavior.',
+          ),
           const SizedBox(height: 24),
-
-          // 2. All Variants Gallery Grid
-          _buildGallerySection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
+          ShowcasePreview(
+            background: _color == AfterpayColor.white
+                ? const Color(0xFF1E293B)
+                : const Color(0xFFF7F9FA),
+            child: AfterpayButton(
+              onPressed: _enabled ? _handlePayPress : null,
+              isLoading: _isLoading,
+              enabled: _enabled,
+              color: _color,
+              shape: _shape,
+              brand: _brand,
+              text: _text,
+              variant: _variant,
+              textPosition: _textPosition,
+              height: _height,
+              width: _fullWidth ? double.infinity : null,
+              elevation: _elevation,
+            ),
+          ),
           const SizedBox(height: 24),
-
-          // 3. Regional Clearpay Comparison
-          _buildRegionalSection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 24),
-
-          // 4. Custom Action Verbs
-          _buildLocalizedSection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 24),
-
-          // 5. Small & Medium Size Variants
-          _buildSmallAndMediumSection(),
+          Wrap(
+            spacing: 16,
+            runSpacing: 12,
+            children: <Widget>[
+              ShowcaseDropdown<AfterpayColor>(
+                label: 'Color',
+                value: _color,
+                items: AfterpayColor.values,
+                onChanged: (AfterpayColor value) =>
+                    setState(() => _color = value),
+              ),
+              ShowcaseDropdown<AfterpayShape>(
+                label: 'Shape',
+                value: _shape,
+                items: AfterpayShape.values,
+                onChanged: (AfterpayShape value) =>
+                    setState(() => _shape = value),
+              ),
+              ShowcaseDropdown<AfterpayBrand>(
+                label: 'Brand',
+                value: _brand,
+                items: AfterpayBrand.values,
+                onChanged: (AfterpayBrand value) =>
+                    setState(() => _brand = value),
+              ),
+              ShowcaseDropdown<PayButtonVariant>(
+                label: 'Variant',
+                value: _variant,
+                items: PayButtonVariant.values,
+                onChanged: (PayButtonVariant value) =>
+                    setState(() => _variant = value),
+              ),
+              ShowcaseDropdown<PayButtonTextPosition>(
+                label: 'Text Pos',
+                value: _textPosition,
+                items: PayButtonTextPosition.values,
+                onChanged: (PayButtonTextPosition value) =>
+                    setState(() => _textPosition = value),
+              ),
+              ShowcaseTextInput(
+                label: 'Custom Text (empty = logo only)',
+                controller: _textController,
+                onChanged: (String value) =>
+                    setState(() => _text = value.isEmpty ? null : value),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ShowcaseChipGroup(
+            children: <Widget>[
+              ShowcaseToggleChip(
+                label: 'Loading Spinner',
+                selected: _isLoading,
+                onChanged: (bool value) => setState(() => _isLoading = value),
+              ),
+              ShowcaseToggleChip(
+                label: 'Enabled',
+                selected: _enabled,
+                onChanged: (bool value) => setState(() => _enabled = value),
+              ),
+              ShowcaseToggleChip(
+                label: 'Full Width',
+                selected: _fullWidth,
+                onChanged: (bool value) => setState(() => _fullWidth = value),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ShowcaseSlider(
+            label: 'Height:',
+            value: _height,
+            min: 40.0,
+            max: 60.0,
+            divisions: 10,
+            onChanged: (double value) => setState(() => _height = value),
+          ),
+          ShowcaseSlider(
+            label: 'Elevation:',
+            value: _elevation,
+            min: 0.0,
+            max: 8.0,
+            divisions: 8,
+            onChanged: (double value) => setState(() => _elevation = value),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildPlaygroundSection() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.tune, color: Color(0xFF00C785)),
-                const SizedBox(width: 8),
-                Text(
-                  'Interactive Playground',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
+/// Every Afterpay color in both rounded and pill shapes.
+class AfterpayColorGallerySection extends StatelessWidget {
+  /// Creates the color gallery.
+  const AfterpayColorGallerySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress(AfterpayColor color, AfterpayShape shape) {
+      ShowcaseFeedback.show(
+        context,
+        '${AfterpayBrand.afterpay.displayName} button triggered '
+        '(${color.name}, ${shape.name})',
+        background: const Color(0xFF000000),
+      );
+    }
+
+    return ShowcaseGallerySection(
+      title: 'Color Schemes (Rounded & Pill)',
+      description: 'Bondi Mint, Black, and White button themes.',
+      children: <Widget>[
+        for (final AfterpayColor color in AfterpayColor.values)
+          ShowcaseTile(
+            background: color == AfterpayColor.white
+                ? const Color(0xFF1E293B)
+                : Colors.white,
+            label: 'Color: ${color.name.toUpperCase()}',
+            labelColor: color == AfterpayColor.white
+                ? Colors.white70
+                : Colors.black87,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                AfterpayButton(
+                  onPressed: () => handlePress(color, AfterpayShape.rounded),
+                  color: color,
+                  shape: AfterpayShape.rounded,
+                  text: 'Buy now with',
+                ),
+                const SizedBox(height: 10),
+                AfterpayButton(
+                  onPressed: () => handlePress(color, AfterpayShape.pill),
+                  color: color,
+                  shape: AfterpayShape.pill,
+                  text: 'Buy now with',
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Customize parameters in real-time and observe behavior.',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 24),
-
-            // Live Preview Box
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-              decoration: BoxDecoration(
-                color: _color == AfterpayColor.white
-                    ? const Color(0xFF1E293B)
-                    : const Color(0xFFF7F9FA),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Center(
-                child: AfterpayButton(
-                  onPressed: _enabled ? _handlePayPress : null,
-                  isLoading: _isLoading,
-                  enabled: _enabled,
-                  color: _color,
-                  shape: _shape,
-                  brand: _brand,
-                  text: _text,
-                  variant: _variant,
-                  textPosition: _textPosition,
-                  height: _height,
-                  width: _fullWidth ? double.infinity : null,
-                  elevation: _elevation,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Controls
-            Wrap(
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                // Color Picker
-                DropdownButton<AfterpayColor>(
-                  value: _color,
-                  items: AfterpayColor.values.map((c) {
-                    return DropdownMenuItem(
-                      value: c,
-                      child: Text('Color: ${c.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _color = val);
-                  },
-                ),
-
-                // Shape Picker
-                DropdownButton<AfterpayShape>(
-                  value: _shape,
-                  items: AfterpayShape.values.map((s) {
-                    return DropdownMenuItem(
-                      value: s,
-                      child: Text('Shape: ${s.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _shape = val);
-                  },
-                ),
-
-                // Brand Picker
-                DropdownButton<AfterpayBrand>(
-                  value: _brand,
-                  items: AfterpayBrand.values.map((b) {
-                    return DropdownMenuItem(
-                      value: b,
-                      child: Text('Brand: ${b.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _brand = val);
-                  },
-                ),
-
-                // Variant Picker
-                DropdownButton<PayButtonVariant>(
-                  value: _variant,
-                  items: PayButtonVariant.values.map((v) {
-                    return DropdownMenuItem(
-                      value: v,
-                      child: Text('Variant: ${v.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _variant = val);
-                  },
-                ),
-
-                // Text Position Picker
-                DropdownButton<PayButtonTextPosition>(
-                  value: _textPosition,
-                  items: PayButtonTextPosition.values.map((p) {
-                    return DropdownMenuItem(
-                      value: p,
-                      child: Text('Text Pos: ${p.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _textPosition = val);
-                  },
-                ),
-
-                // Custom Text Input
-                SizedBox(
-                  width: 200,
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      labelText: 'Custom Text (empty = logo only)',
-                      isDense: true,
-                    ),
-                    controller: _textController,
-                    onChanged: (val) {
-                      setState(() => _text = val.isEmpty ? null : val);
-                    },
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Switches
-            Wrap(
-              spacing: 24,
-              runSpacing: 8,
-              children: [
-                FilterChip(
-                  label: const Text('Loading Spinner'),
-                  selected: _isLoading,
-                  onSelected: (val) => setState(() => _isLoading = val),
-                ),
-                FilterChip(
-                  label: const Text('Enabled'),
-                  selected: _enabled,
-                  onSelected: (val) => setState(() => _enabled = val),
-                ),
-                FilterChip(
-                  label: const Text('Full Width'),
-                  selected: _fullWidth,
-                  onSelected: (val) => setState(() => _fullWidth = val),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Sliders
-            Row(
-              children: [
-                const SizedBox(width: 80, child: Text('Height:')),
-                Expanded(
-                  child: Slider(
-                    value: _height,
-                    min: 40.0,
-                    max: 60.0,
-                    divisions: 10,
-                    label: '${_height.round()} dp',
-                    onChanged: (val) => setState(() => _height = val),
-                  ),
-                ),
-                Text('${_height.round()} dp'),
-              ],
-            ),
-            Row(
-              children: [
-                const SizedBox(width: 80, child: Text('Elevation:')),
-                Expanded(
-                  child: Slider(
-                    value: _elevation,
-                    min: 0.0,
-                    max: 8.0,
-                    divisions: 8,
-                    label: '${_elevation.round()} dp',
-                    onChanged: (val) => setState(() => _elevation = val),
-                  ),
-                ),
-                Text('${_elevation.round()} dp'),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGallerySection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Color Schemes (Rounded & Pill)',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Bondi Mint, Black, and White button themes.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: AfterpayColor.values.map((color) {
-            return Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: color == AfterpayColor.white
-                    ? const Color(0xFF1E293B)
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Color: ${color.name.toUpperCase()}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      color: color == AfterpayColor.white
-                          ? Colors.white70
-                          : Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  AfterpayButton(
-                    onPressed: _handlePayPress,
-                    color: color,
-                    shape: AfterpayShape.rounded,
-                    text: 'Buy now with',
-                  ),
-                  const SizedBox(height: 10),
-                  AfterpayButton(
-                    onPressed: _handlePayPress,
-                    color: color,
-                    shape: AfterpayShape.pill,
-                    text: 'Buy now with',
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-        ),
+          ),
       ],
     );
   }
+}
 
-  Widget _buildRegionalSection() {
+/// Afterpay and Clearpay branding side by side.
+class AfterpayRegionalSection extends StatelessWidget {
+  /// Creates the regional comparison section.
+  const AfterpayRegionalSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress(AfterpayBrand brand) {
+      ShowcaseFeedback.show(
+        context,
+        '${brand.displayName} button triggered '
+        '(${AfterpayColor.mint.name}, ${AfterpayShape.rounded.name})',
+        background: const Color(0xFF000000),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Regional Adaptations (Afterpay vs Clearpay)',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Clearpay branding is used in the UK/EU market with identical visual styling.',
-          style: TextStyle(color: Colors.grey.shade600),
+      children: <Widget>[
+        const ShowcaseSectionHeader(
+          title: 'Regional Adaptations (Afterpay vs Clearpay)',
+          description:
+              'Clearpay branding is used in the UK/EU market with identical '
+              'visual styling.',
         ),
         const SizedBox(height: 16),
-        Wrap(
+        ShowcaseWrap(
           spacing: 16,
           runSpacing: 12,
-          children: [
+          children: <Widget>[
             AfterpayButton(
-              onPressed: _handlePayPress,
+              onPressed: () => handlePress(AfterpayBrand.afterpay),
               brand: AfterpayBrand.afterpay,
               text: 'Buy now with',
             ),
             AfterpayButton(
-              onPressed: _handlePayPress,
+              onPressed: () => handlePress(AfterpayBrand.clearpay),
               brand: AfterpayBrand.clearpay,
               text: 'Buy now with',
             ),
             AfterpayButton(
-              onPressed: _handlePayPress,
+              onPressed: () => handlePress(AfterpayBrand.afterpay),
               brand: AfterpayBrand.afterpay,
             ),
             AfterpayButton(
-              onPressed: _handlePayPress,
+              onPressed: () => handlePress(AfterpayBrand.clearpay),
               brand: AfterpayBrand.clearpay,
             ),
           ],
@@ -412,107 +305,78 @@ class _AfterpayShowcasePageState extends State<AfterpayShowcasePage> {
       ],
     );
   }
+}
 
-  Widget _buildLocalizedSection() {
+/// Localized action verbs in four languages.
+class AfterpayLocalizedSection extends StatelessWidget {
+  /// Creates the localized copy section.
+  const AfterpayLocalizedSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() => ShowcaseFeedback.show(
+      context,
+      '${AfterpayBrand.afterpay.displayName} button triggered '
+      '(${AfterpayColor.mint.name}, ${AfterpayShape.rounded.name})',
+      background: const Color(0xFF000000),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Custom Action Verbs',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Phrases in English, German, French, and Spanish.',
-          style: TextStyle(color: Colors.grey.shade600),
+      children: <Widget>[
+        const ShowcaseSectionHeader(
+          title: 'Custom Action Verbs',
+          description: 'Phrases in English, German, French, and Spanish.',
         ),
         const SizedBox(height: 16),
-        Wrap(
+        ShowcaseWrap(
           spacing: 16,
           runSpacing: 12,
-          children: [
-            AfterpayButton(onPressed: _handlePayPress, text: 'Buy now with'),
-            AfterpayButton(
-              onPressed: _handlePayPress,
-              text: 'Jetzt kaufen mit',
-            ),
-            AfterpayButton(onPressed: _handlePayPress, text: 'Payer avec'),
-            AfterpayButton(onPressed: _handlePayPress, text: 'Comprar con'),
+          children: <Widget>[
+            AfterpayButton(onPressed: handlePress, text: 'Buy now with'),
+            AfterpayButton(onPressed: handlePress, text: 'Jetzt kaufen mit'),
+            AfterpayButton(onPressed: handlePress, text: 'Payer avec'),
+            AfterpayButton(onPressed: handlePress, text: 'Comprar con'),
           ],
         ),
       ],
     );
   }
+}
 
-  Widget _buildSmallAndMediumSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Small & Medium Size Variants',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
+/// Compact loop mark and medium badge size variants.
+class AfterpaySizeGallerySection extends StatelessWidget {
+  /// Creates the size gallery.
+  const AfterpaySizeGallerySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() => ShowcaseFeedback.show(
+      context,
+      '${AfterpayBrand.afterpay.displayName} button triggered '
+      '(${AfterpayColor.mint.name}, ${AfterpayShape.rounded.name})',
+      background: const Color(0xFF000000),
+    );
+
+    return ShowcaseGallerySection(
+      title: 'Small & Medium Size Variants',
+      description: 'Compact loop mark and medium badge size variations.',
+      children: <Widget>[
+        ShowcaseTile(
+          label: 'Medium (Badge only)',
+          child: AfterpayButton(
+            onPressed: handlePress,
+            variant: PayButtonVariant.medium,
+            width: 140,
+          ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          'Compact loop mark and medium badge size variations.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Medium (Badge only)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  AfterpayButton(
-                    onPressed: _handlePayPress,
-                    variant: PayButtonVariant.medium,
-                    width: 140,
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Small / Compact (Loop mark)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  AfterpayButton(
-                    onPressed: _handlePayPress,
-                    variant: PayButtonVariant.compact,
-                    width: 52,
-                  ),
-                ],
-              ),
-            ),
-          ],
+        ShowcaseTile(
+          label: 'Small / Compact (Loop mark)',
+          child: AfterpayButton(
+            onPressed: handlePress,
+            variant: PayButtonVariant.compact,
+            width: 52,
+          ),
         ),
       ],
     );

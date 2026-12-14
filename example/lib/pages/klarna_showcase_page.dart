@@ -1,15 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
-class KlarnaShowcasePage extends StatefulWidget {
+import '../showcase/showcase_controls.dart';
+import '../showcase/showcase_feedback.dart';
+import '../showcase/showcase_page.dart';
+import '../showcase/showcase_section.dart';
+
+/// Klarna showcase route.
+class KlarnaShowcasePage extends StatelessWidget {
+  /// Creates the Klarna showcase page.
   const KlarnaShowcasePage({super.key});
 
   @override
-  State<KlarnaShowcasePage> createState() => _KlarnaShowcasePageState();
+  Widget build(BuildContext context) {
+    return const ShowcasePage(
+      title: 'Klarna Buttons Showcase',
+      sections: <Widget>[
+        KlarnaPlaygroundSection(),
+        ShowcaseDivider(),
+        KlarnaColorGallerySection(),
+        ShowcaseDivider(),
+        KlarnaInstallmentsSection(),
+        ShowcaseDivider(),
+        KlarnaSiwkSection(),
+        ShowcaseDivider(),
+        KlarnaSizeGallerySection(),
+      ],
+    );
+  }
 }
 
-class _KlarnaShowcasePageState extends State<KlarnaShowcasePage> {
-  // Playground state
+/// Live playground: all Klarna button parameters are adjustable in place.
+class KlarnaPlaygroundSection extends StatefulWidget {
+  /// Creates the playground section.
+  const KlarnaPlaygroundSection({super.key});
+
+  @override
+  State<KlarnaPlaygroundSection> createState() =>
+      _KlarnaPlaygroundSectionState();
+}
+
+class _KlarnaPlaygroundSectionState extends State<KlarnaPlaygroundSection> {
   KlarnaColor _color = KlarnaColor.pink;
   KlarnaShape _shape = KlarnaShape.rounded;
   String? _text = 'Pay with';
@@ -35,400 +66,261 @@ class _KlarnaShowcasePageState extends State<KlarnaShowcasePage> {
   }
 
   void _handlePayPress() {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Klarna button triggered (${_color.name}, ${_shape.name})',
-        ),
-        backgroundColor: const Color(0xFF0B051D),
-        duration: const Duration(seconds: 2),
-      ),
+    ShowcaseFeedback.show(
+      context,
+      'Klarna button triggered (${_color.name}, ${_shape.name})',
+      background: const Color(0xFF0B051D),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Klarna Buttons Showcase')),
-      body: ListView(
-        padding: const EdgeInsets.all(20.0),
-        children: [
-          // 1. Interactive Playground
-          _buildPlaygroundSection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
+    return ShowcaseSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const ShowcaseSectionHeader(
+            title: 'Interactive Playground',
+            icon: Icons.tune,
+            iconColor: Color(0xFF0B051D),
+            description:
+                'Customize parameters in real-time and observe '
+                'behavior.',
+          ),
           const SizedBox(height: 24),
-
-          // 2. All Variants Gallery Grid
-          _buildGallerySection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
+          ShowcasePreview(
+            background:
+                _color == KlarnaColor.white || _color == KlarnaColor.offWhite
+                ? const Color(0xFF1E293B)
+                : const Color(0xFFF7F9FA),
+            child: KlarnaButton(
+              onPressed: _enabled ? _handlePayPress : null,
+              isLoading: _isLoading,
+              enabled: _enabled,
+              color: _color,
+              shape: _shape,
+              text: _text,
+              variant: _variant,
+              textPosition: _textPosition,
+              height: _height,
+              width: _fullWidth ? double.infinity : null,
+              elevation: _elevation,
+            ),
+          ),
           const SizedBox(height: 24),
-
-          // 3. Custom Text Variations
-          _buildInstallmentsSection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 24),
-
-          // 4. Sign in with Klarna (SIWK) & Responsive Breakpoints
-          _buildSiwkSection(),
-
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 24),
-
-          // 5. Small & Medium Examples
-          _buildSmallAndMediumSection(),
+          Wrap(
+            spacing: 16,
+            runSpacing: 12,
+            children: <Widget>[
+              ShowcaseDropdown<KlarnaColor>(
+                label: 'Color',
+                value: _color,
+                items: KlarnaColor.values,
+                onChanged: (KlarnaColor value) =>
+                    setState(() => _color = value),
+              ),
+              ShowcaseDropdown<KlarnaShape>(
+                label: 'Shape',
+                value: _shape,
+                items: KlarnaShape.values,
+                onChanged: (KlarnaShape value) =>
+                    setState(() => _shape = value),
+              ),
+              ShowcaseDropdown<PayButtonVariant>(
+                label: 'Variant',
+                value: _variant,
+                items: PayButtonVariant.values,
+                onChanged: (PayButtonVariant value) =>
+                    setState(() => _variant = value),
+              ),
+              ShowcaseDropdown<PayButtonTextPosition>(
+                label: 'Text Pos',
+                value: _textPosition,
+                items: PayButtonTextPosition.values,
+                onChanged: (PayButtonTextPosition value) =>
+                    setState(() => _textPosition = value),
+              ),
+              ShowcaseTextInput(
+                label: 'Custom Text (empty = logo only)',
+                controller: _textController,
+                onChanged: (String value) =>
+                    setState(() => _text = value.isEmpty ? null : value),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ShowcaseChipGroup(
+            children: <Widget>[
+              ShowcaseToggleChip(
+                label: 'Loading Spinner',
+                selected: _isLoading,
+                onChanged: (bool value) => setState(() => _isLoading = value),
+              ),
+              ShowcaseToggleChip(
+                label: 'Enabled',
+                selected: _enabled,
+                onChanged: (bool value) => setState(() => _enabled = value),
+              ),
+              ShowcaseToggleChip(
+                label: 'Full Width',
+                selected: _fullWidth,
+                onChanged: (bool value) => setState(() => _fullWidth = value),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ShowcaseSlider(
+            label: 'Height:',
+            value: _height,
+            min: 40.0,
+            max: 60.0,
+            divisions: 10,
+            onChanged: (double value) => setState(() => _height = value),
+          ),
+          ShowcaseSlider(
+            label: 'Elevation:',
+            value: _elevation,
+            min: 0.0,
+            max: 8.0,
+            divisions: 8,
+            onChanged: (double value) => setState(() => _elevation = value),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildPlaygroundSection() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.tune, color: Color(0xFF0B051D)),
-                const SizedBox(width: 8),
-                Text(
-                  'Interactive Playground',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Customize parameters in real-time and observe behavior.',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 24),
+/// Every Klarna color scheme in rounded, rect and pill shapes.
+class KlarnaColorGallerySection extends StatelessWidget {
+  /// Creates the color gallery.
+  const KlarnaColorGallerySection({super.key});
 
-            // Live Preview Box
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-              decoration: BoxDecoration(
-                color:
-                    (_color == KlarnaColor.white ||
-                        _color == KlarnaColor.offWhite)
-                    ? const Color(0xFF1E293B)
-                    : const Color(0xFFF7F9FA),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Center(
-                child: KlarnaButton(
-                  onPressed: _enabled ? _handlePayPress : null,
-                  isLoading: _isLoading,
-                  enabled: _enabled,
-                  color: _color,
-                  shape: _shape,
-                  text: _text,
-                  variant: _variant,
-                  textPosition: _textPosition,
-                  height: _height,
-                  width: _fullWidth ? double.infinity : null,
-                  elevation: _elevation,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Controls
-            Wrap(
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                // Color Picker
-                DropdownButton<KlarnaColor>(
-                  value: _color,
-                  items: KlarnaColor.values.map((c) {
-                    return DropdownMenuItem(
-                      value: c,
-                      child: Text('Color: ${c.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _color = val);
-                  },
-                ),
-
-                // Shape Picker
-                DropdownButton<KlarnaShape>(
-                  value: _shape,
-                  items: KlarnaShape.values.map((s) {
-                    return DropdownMenuItem(
-                      value: s,
-                      child: Text('Shape: ${s.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _shape = val);
-                  },
-                ),
-
-                // Variant Picker
-                DropdownButton<PayButtonVariant>(
-                  value: _variant,
-                  items: PayButtonVariant.values.map((v) {
-                    return DropdownMenuItem(
-                      value: v,
-                      child: Text('Variant: ${v.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _variant = val);
-                  },
-                ),
-
-                // Text Position Picker
-                DropdownButton<PayButtonTextPosition>(
-                  value: _textPosition,
-                  items: PayButtonTextPosition.values.map((p) {
-                    return DropdownMenuItem(
-                      value: p,
-                      child: Text('Text Pos: ${p.name}'),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _textPosition = val);
-                  },
-                ),
-
-                // Custom Text Input
-                SizedBox(
-                  width: 200,
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      labelText: 'Custom Text (empty = logo only)',
-                      isDense: true,
-                    ),
-                    controller: _textController,
-                    onChanged: (val) {
-                      setState(() => _text = val.isEmpty ? null : val);
-                    },
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Switches
-            Wrap(
-              spacing: 24,
-              runSpacing: 8,
-              children: [
-                FilterChip(
-                  label: const Text('Loading Spinner'),
-                  selected: _isLoading,
-                  onSelected: (val) => setState(() => _isLoading = val),
-                ),
-                FilterChip(
-                  label: const Text('Enabled'),
-                  selected: _enabled,
-                  onSelected: (val) => setState(() => _enabled = val),
-                ),
-                FilterChip(
-                  label: const Text('Full Width'),
-                  selected: _fullWidth,
-                  onSelected: (val) => setState(() => _fullWidth = val),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Sliders
-            Row(
-              children: [
-                const SizedBox(width: 80, child: Text('Height:')),
-                Expanded(
-                  child: Slider(
-                    value: _height,
-                    min: 40.0,
-                    max: 60.0,
-                    divisions: 10,
-                    label: '${_height.round()} dp',
-                    onChanged: (val) => setState(() => _height = val),
-                  ),
-                ),
-                Text('${_height.round()} dp'),
-              ],
-            ),
-            Row(
-              children: [
-                const SizedBox(width: 80, child: Text('Elevation:')),
-                Expanded(
-                  child: Slider(
-                    value: _elevation,
-                    min: 0.0,
-                    max: 8.0,
-                    divisions: 8,
-                    label: '${_elevation.round()} dp',
-                    onChanged: (val) => setState(() => _elevation = val),
-                  ),
-                ),
-                Text('${_elevation.round()} dp'),
-              ],
-            ),
-          ],
-        ),
-      ),
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() => ShowcaseFeedback.show(
+      context,
+      'Klarna button triggered (gallery)',
+      background: const Color(0xFF0B051D),
     );
-  }
 
-  Widget _buildGallerySection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Klarna Color Schemes (Rounded, Rect & Pill)',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Side-by-side verification of all supported color themes and contour shapes.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: KlarnaColor.values.map((color) {
-            return Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color:
-                    (color == KlarnaColor.white ||
-                        color == KlarnaColor.offWhite)
-                    ? const Color(0xFF1E293B)
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Color: ${color.name.toUpperCase()}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      color:
-                          (color == KlarnaColor.white ||
-                              color == KlarnaColor.offWhite)
-                          ? Colors.white70
-                          : Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  KlarnaButton(
-                    onPressed: _handlePayPress,
-                    color: color,
-                    shape: KlarnaShape.rounded,
-                    text: 'Pay with',
-                  ),
-                  const SizedBox(height: 10),
-                  KlarnaButton(
-                    onPressed: _handlePayPress,
-                    color: color,
-                    shape: KlarnaShape.rect,
-                    text: 'Pay with',
-                  ),
-                  const SizedBox(height: 10),
-                  KlarnaButton(
-                    onPressed: _handlePayPress,
-                    color: color,
-                    shape: KlarnaShape.pill,
-                    text: 'Pay with',
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-        ),
+    return ShowcaseGallerySection(
+      title: 'Klarna Color Schemes (Rounded, Rect & Pill)',
+      description:
+          'Side-by-side verification of all supported color themes and '
+          'contour shapes.',
+      children: <Widget>[
+        for (final KlarnaColor color in KlarnaColor.values)
+          ShowcaseTile(
+            background:
+                color == KlarnaColor.white || color == KlarnaColor.offWhite
+                ? const Color(0xFF1E293B)
+                : Colors.white,
+            label: 'Color: ${color.name.toUpperCase()}',
+            labelColor:
+                color == KlarnaColor.white || color == KlarnaColor.offWhite
+                ? Colors.white70
+                : Colors.black87,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                KlarnaButton(
+                  onPressed: handlePress,
+                  color: color,
+                  shape: KlarnaShape.rounded,
+                  text: 'Pay with',
+                ),
+                const SizedBox(height: 10),
+                KlarnaButton(
+                  onPressed: handlePress,
+                  color: color,
+                  shape: KlarnaShape.rect,
+                  text: 'Pay with',
+                ),
+                const SizedBox(height: 10),
+                KlarnaButton(
+                  onPressed: handlePress,
+                  color: color,
+                  shape: KlarnaShape.pill,
+                  text: 'Pay with',
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
+}
 
-  Widget _buildInstallmentsSection() {
+/// Klarna custom text variations.
+class KlarnaInstallmentsSection extends StatelessWidget {
+  /// Creates the custom text section.
+  const KlarnaInstallmentsSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() => ShowcaseFeedback.show(
+      context,
+      'Klarna button triggered (custom text)',
+      background: const Color(0xFF0B051D),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Klarna Custom Text Examples',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Pay in 30 days, Pay in 3, and Sofort instant payment.',
-          style: TextStyle(color: Colors.grey.shade600),
+      children: <Widget>[
+        const ShowcaseSectionHeader(
+          title: 'Klarna Custom Text Examples',
+          description: 'Pay in 30 days, Pay in 3, and Sofort instant payment.',
         ),
         const SizedBox(height: 16),
         Wrap(
           spacing: 16,
           runSpacing: 12,
-          children: [
-            KlarnaButton(onPressed: _handlePayPress, text: 'Pay in 30 days'),
-            KlarnaButton(
-              onPressed: _handlePayPress,
-              text: 'In 30 Tagen bezahlen',
-            ),
-            KlarnaButton(onPressed: _handlePayPress, text: 'Pay in 3'),
-            KlarnaButton(onPressed: _handlePayPress, text: 'Sofort bezahlen'),
+          children: <Widget>[
+            KlarnaButton(onPressed: handlePress, text: 'Pay in 30 days'),
+            KlarnaButton(onPressed: handlePress, text: 'In 30 Tagen bezahlen'),
+            KlarnaButton(onPressed: handlePress, text: 'Pay in 3'),
+            KlarnaButton(onPressed: handlePress, text: 'Sofort bezahlen'),
           ],
         ),
       ],
     );
   }
+}
 
-  Widget _buildSiwkSection() {
+/// Sign in with Klarna (SIWK) responsive breakpoint variants.
+class KlarnaSiwkSection extends StatelessWidget {
+  /// Creates the SIWK section.
+  const KlarnaSiwkSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() => ShowcaseFeedback.show(
+      context,
+      'Klarna button triggered (SIWK)',
+      background: const Color(0xFF0B051D),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Sign in with Klarna (SIWK) & Responsive Breakpoints',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Styled according to Klarna Identity button guidelines. Demonstrates dark/light/off-white themes and dynamic responsive width collapse.',
-          style: TextStyle(color: Colors.grey.shade600),
+      children: <Widget>[
+        const ShowcaseSectionHeader(
+          title: 'Sign in with Klarna (SIWK) & Responsive Breakpoints',
+          description:
+              'Styled according to Klarna Identity button guidelines. '
+              'Demonstrates dark/light/off-white themes and dynamic '
+              'responsive width collapse.',
         ),
         const SizedBox(height: 16),
         Wrap(
           spacing: 16,
           runSpacing: 16,
-          children: [
-            // Variant 1: Full width (> 200px) with "Continue with Klarna."
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
+          children: <Widget>[
+            ShowcaseTile(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   const Text(
                     'Full Variant (Width > 200px: 335dp default)',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -440,7 +332,7 @@ class _KlarnaShowcasePageState extends State<KlarnaShowcasePage> {
                   ),
                   const SizedBox(height: 12),
                   KlarnaButton(
-                    onPressed: _handlePayPress,
+                    onPressed: handlePress,
                     width: 335,
                     text: 'Continue with',
                     textPosition: PayButtonTextPosition.leading,
@@ -450,18 +342,11 @@ class _KlarnaShowcasePageState extends State<KlarnaShowcasePage> {
                 ],
               ),
             ),
-
-            // Variant 2: Medium width (84px - 200px) logo only
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
+            ShowcaseTile(
+              background: const Color(0xFF1E293B),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   const Text(
                     'Medium Variant (84dp ≤ Width ≤ 200dp: 140dp)',
                     style: TextStyle(
@@ -477,7 +362,7 @@ class _KlarnaShowcasePageState extends State<KlarnaShowcasePage> {
                   ),
                   const SizedBox(height: 12),
                   KlarnaButton(
-                    onPressed: _handlePayPress,
+                    onPressed: handlePress,
                     width: 140,
                     text: 'Continue with',
                     textPosition: PayButtonTextPosition.leading,
@@ -487,18 +372,11 @@ class _KlarnaShowcasePageState extends State<KlarnaShowcasePage> {
                 ],
               ),
             ),
-
-            // Variant 3: Compact width (< 84px) monogram "K."
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
+            ShowcaseTile(
+              background: const Color(0xFF1E293B),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   const Text(
                     'Compact Variant (Width < 84dp: 54dp)',
                     style: TextStyle(
@@ -514,7 +392,7 @@ class _KlarnaShowcasePageState extends State<KlarnaShowcasePage> {
                   ),
                   const SizedBox(height: 12),
                   KlarnaButton(
-                    onPressed: _handlePayPress,
+                    onPressed: handlePress,
                     width: 54,
                     color: KlarnaColor.offWhite,
                     shape: KlarnaShape.pill,
@@ -527,75 +405,60 @@ class _KlarnaShowcasePageState extends State<KlarnaShowcasePage> {
       ],
     );
   }
+}
 
-  Widget _buildSmallAndMediumSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Small & Medium Size Variants',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
+/// Compact monogram and medium wordmark size variants.
+class KlarnaSizeGallerySection extends StatelessWidget {
+  /// Creates the size gallery.
+  const KlarnaSizeGallerySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress() => ShowcaseFeedback.show(
+      context,
+      'Klarna button triggered (size)',
+      background: const Color(0xFF0B051D),
+    );
+
+    return ShowcaseGallerySection(
+      title: 'Small & Medium Size Variants',
+      description: 'Compact monogram icon and medium wordmark size variations.',
+      children: <Widget>[
+        ShowcaseTile(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text(
+                'Medium (Wordmark)',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              KlarnaButton(
+                onPressed: handlePress,
+                variant: PayButtonVariant.medium,
+                width: 140,
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          'Compact monogram icon and medium wordmark size variations.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
+        ShowcaseTile(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text(
+                'Small / Compact (K. Monogram)',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Medium (Wordmark)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  KlarnaButton(
-                    onPressed: _handlePayPress,
-                    variant: PayButtonVariant.medium,
-                    width: 140,
-                  ),
-                ],
+              const SizedBox(height: 8),
+              KlarnaButton(
+                onPressed: handlePress,
+                variant: PayButtonVariant.compact,
+                width: 52,
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Small / Compact (K. Monogram)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  KlarnaButton(
-                    onPressed: _handlePayPress,
-                    variant: PayButtonVariant.compact,
-                    width: 52,
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );

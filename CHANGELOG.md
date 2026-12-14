@@ -1,3 +1,13 @@
+## Unreleased
+
+* **Example app rework (web smoothness)**: Rebuilt the catalog around a lazy, composable section architecture so route changes no longer block the UI thread.
+    * **Lazy routes**: Every showcase page is now a `StatelessWidget` that composes `const` sections through `ShowcasePage` → `SliverList`, so off-screen sections are never built or laid out on open (`example/lib/showcase/`).
+    * **Isolated playground state**: Interactive state moved out of the page widgets into dedicated `StatefulWidget` sections, so dragging a slider or typing a label no longer rebuilds the static galleries.
+    * **Data-driven catalog**: Route metadata (`CatalogEntry`), the zero-configuration provider grid (`CatalogProvider`), and the catalog cards are now declarative tables in `example/lib/catalog/` instead of ~500 lines of hand-built widgets.
+    * **Cheaper route transition**: Adopted `FadeForwardsPageTransitionsBuilder` instead of the default zoom transition, which snapshots the outgoing page on web.
+    * **No emoji font fetch on navigation**: Removed the decorative flag emoji from the regional champion labels; the web engine was downloading ~700 KB of `NotoColorEmoji` the first time a champion page opened.
+    * **Narrow-viewport fixes**: Section headers and playground dropdowns now flex/ellipsize instead of overflowing on mobile widths, covered by new layout tests (`example/test/showcase_architecture_test.dart`).
+
 ## 0.3.0
 
 * **New `VippsButton` (Norway & Nordics)**: Added official Vipps payment button (`VippsButton`, `VippsColor`, `VippsShape`, `VippsAssets`, and `PayButtonFonts.vipps`) supporting `orange`, `white`, and `black` variants — bringing the library to 19 payment buttons.

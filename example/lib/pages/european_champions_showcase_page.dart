@@ -1,38 +1,143 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
+import '../showcase/showcase_feedback.dart';
+import '../showcase/showcase_page.dart';
+import '../showcase/showcase_section.dart';
+
 enum RegionalChampion {
-  wero('Wero', 'Europe 🇪🇺'),
-  twint('TWINT', 'Switzerland 🇨🇭'),
-  blik('BLIK', 'Poland 🇵🇱'),
-  ideal('iDEAL', 'Netherlands 🇳🇱'),
-  bancontact('Bancontact', 'Belgium 🇧🇪'),
-  bizum('Bizum', 'Spain 🇪🇸'),
-  vipps('Vipps', 'Norway 🇳🇴');
+  wero('Wero', 'Europe'),
+  twint('TWINT', 'Switzerland'),
+  blik('BLIK', 'Poland'),
+  ideal('iDEAL', 'Netherlands'),
+  bancontact('Bancontact', 'Belgium'),
+  bizum('Bizum', 'Spain'),
+  vipps('Vipps', 'Norway');
 
   const RegionalChampion(this.title, this.country);
   final String title;
   final String country;
 }
 
-class EuropeanChampionsShowcasePage extends StatefulWidget {
+/// European regional champions showcase route.
+class EuropeanChampionsShowcasePage extends StatelessWidget {
+  /// Creates the European regional champions showcase page.
   const EuropeanChampionsShowcasePage({
     super.key,
     this.initialChampion = RegionalChampion.wero,
   });
 
+  /// Champion preselected in the playground.
   final RegionalChampion initialChampion;
 
   @override
-  State<EuropeanChampionsShowcasePage> createState() =>
-      _EuropeanChampionsShowcasePageState();
+  Widget build(BuildContext context) {
+    return ShowcasePage(
+      title: 'European Regional Champions',
+      padding: const EdgeInsets.all(20),
+      sections: <Widget>[
+        const EuropeanQuickOverviewSection(),
+        const SizedBox(height: 28),
+        const Divider(),
+        const SizedBox(height: 20),
+        EuropeanPlaygroundSection(initialChampion: initialChampion),
+        const SizedBox(height: 32),
+        const Divider(),
+        const SizedBox(height: 24),
+        const EuropeanGallerySection(),
+        const SizedBox(height: 32),
+        const Divider(),
+        const SizedBox(height: 24),
+        const EuropeanSizeGallerySection(),
+      ],
+    );
+  }
 }
 
-class _EuropeanChampionsShowcasePageState
-    extends State<EuropeanChampionsShowcasePage> {
+/// Quick overview card with the default button of every regional champion.
+class EuropeanQuickOverviewSection extends StatelessWidget {
+  /// Creates the quick overview section.
+  const EuropeanQuickOverviewSection({super.key});
+
+  void _handlePayPress(BuildContext context, String name) {
+    ShowcaseFeedback.show(
+      context,
+      '$name payment action triggered!',
+      background: const Color(0xFF1E293B),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ShowcaseSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const ShowcaseSectionHeader(
+            title: 'Top European Payment Methods',
+            icon: Icons.public,
+            iconColor: Color(0xFF003399),
+            description:
+                'Hyper-local payment systems dominating e-commerce checkout '
+                'across European national markets.',
+          ),
+          const SizedBox(height: 20),
+          ShowcaseWrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: <Widget>[
+              WeroButton(
+                text: 'Pay with',
+                onPressed: () => _handlePayPress(context, 'Wero'),
+              ),
+              TwintButton(
+                text: 'Bezahlen mit',
+                onPressed: () => _handlePayPress(context, 'TWINT'),
+              ),
+              BlikButton(
+                text: 'Zapłać z',
+                onPressed: () => _handlePayPress(context, 'BLIK'),
+              ),
+              IdealButton(
+                text: 'Betaal met',
+                onPressed: () => _handlePayPress(context, 'iDEAL'),
+              ),
+              BancontactButton(
+                text: 'Betaal met',
+                onPressed: () => _handlePayPress(context, 'Bancontact'),
+              ),
+              BizumButton(
+                text: 'Pagar con',
+                onPressed: () => _handlePayPress(context, 'Bizum'),
+              ),
+              VippsButton(
+                text: 'Betal med',
+                onPressed: () => _handlePayPress(context, 'Vipps'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Live playground for every regional champion button parameter.
+class EuropeanPlaygroundSection extends StatefulWidget {
+  /// Creates the playground section.
+  const EuropeanPlaygroundSection({required this.initialChampion, super.key});
+
+  /// Champion preselected when the section mounts.
+  final RegionalChampion initialChampion;
+
+  @override
+  State<EuropeanPlaygroundSection> createState() =>
+      _EuropeanPlaygroundSectionState();
+}
+
+class _EuropeanPlaygroundSectionState extends State<EuropeanPlaygroundSection> {
   late RegionalChampion _selectedChampion = widget.initialChampion;
 
-  // Shared Playground State
   PayButtonVariant _variant = PayButtonVariant.responsive;
   PayButtonTextPosition _textPosition = PayButtonTextPosition.leading;
   bool _isLoading = false;
@@ -40,37 +145,30 @@ class _EuropeanChampionsShowcasePageState
   bool _fullWidth = false;
   double _height = 48.0;
 
-  // Wero state
   WeroColor _weroColor = WeroColor.yellow;
   WeroShape _weroShape = WeroShape.rounded;
   String? _weroText = 'Pay with';
 
-  // TWINT state
   TwintColor _twintColor = TwintColor.black;
   TwintShape _twintShape = TwintShape.rounded;
   String? _twintText = 'Bezahlen mit';
 
-  // iDEAL state
   IdealColor _idealColor = IdealColor.yellow;
   IdealShape _idealShape = IdealShape.rounded;
   String? _idealText = 'Betaal met';
 
-  // BLIK state
   BlikColor _blikColor = BlikColor.black;
   BlikShape _blikShape = BlikShape.rounded;
   String? _blikText = 'Zapłać z';
 
-  // Bancontact state
   BancontactColor _bancontactColor = BancontactColor.white;
   BancontactShape _bancontactShape = BancontactShape.rounded;
   String? _bancontactText = 'Betaal met';
 
-  // Bizum state
   BizumColor _bizumColor = BizumColor.white;
   BizumShape _bizumShape = BizumShape.rounded;
   String? _bizumText = 'Pagar con';
 
-  // Vipps state
   VippsColor _vippsColor = VippsColor.orange;
   VippsShape _vippsShape = VippsShape.rounded;
   String? _vippsText = 'Betal med';
@@ -108,106 +206,108 @@ class _EuropeanChampionsShowcasePageState
   }
 
   void _handlePayPress(String name) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$name payment action triggered!'),
-        backgroundColor: const Color(0xFF1E293B),
-        duration: const Duration(seconds: 2),
-      ),
+    ShowcaseFeedback.show(
+      context,
+      '$name payment action triggered!',
+      background: const Color(0xFF1E293B),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('European Regional Champions')),
-      body: ListView(
-        padding: const EdgeInsets.all(20.0),
-        children: [
-          _buildQuickOverviewSection(),
-          const SizedBox(height: 28),
-          const Divider(),
-          const SizedBox(height: 20),
-          _buildChampionSelector(),
-          const SizedBox(height: 20),
-          _buildInteractivePlayground(),
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 24),
-          _buildGallerySection(),
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 24),
-          _buildSmallAndMediumSection(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickOverviewSection() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.public, color: Color(0xFF003399)),
-                const SizedBox(width: 8),
-                Text(
-                  'Top European Payment Methods',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _buildChampionSelector(),
+        const SizedBox(height: 20),
+        ShowcaseSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ShowcaseSectionHeader(
+                title: '${_selectedChampion.title} Playground',
+                icon: Icons.tune,
+                iconColor: const Color(0xFF003399),
+                description:
+                    'Customize parameters in real-time for '
+                    '${_selectedChampion.title} (${_selectedChampion.country}).',
+              ),
+              const SizedBox(height: 24),
+              ShowcasePreview(
+                background: _resolvePreviewBackground(),
+                child: _buildSelectedButton(),
+              ),
+              const SizedBox(height: 24),
+              ..._buildChampionControls(),
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 16),
+              Text(
+                'Common Controls',
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              _buildDropdown<PayButtonVariant>(
+                label: 'Variant',
+                value: _variant,
+                items: PayButtonVariant.values,
+                onChanged: (v) => setState(() => _variant = v!),
+              ),
+              const SizedBox(height: 8),
+              _buildDropdown<PayButtonTextPosition>(
+                label: 'Text Pos',
+                value: _textPosition,
+                items: PayButtonTextPosition.values,
+                onChanged: (p) => setState(() => _textPosition = p!),
+              ),
+              const SizedBox(height: 12),
+              SwitchListTile(
+                title: const Text('Is Loading State'),
+                subtitle: const Text('Shows indeterminate progress indicator'),
+                value: _isLoading,
+                onChanged: (val) => setState(() => _isLoading = val),
+              ),
+              SwitchListTile(
+                title: const Text('Enabled State'),
+                subtitle: const Text(
+                  'Toggles button interactivity and opacity',
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Hyper-local payment systems dominating e-commerce checkout across European national markets.',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                WeroButton(
-                  text: 'Pay with',
-                  onPressed: () => _handlePayPress('Wero'),
+                value: _enabled,
+                onChanged: (val) => setState(() => _enabled = val),
+              ),
+              SwitchListTile(
+                title: const Text('Full Width'),
+                subtitle: const Text(
+                  'Expands button to fill available horizontal space',
                 ),
-                TwintButton(
-                  text: 'Bezahlen mit',
-                  onPressed: () => _handlePayPress('TWINT'),
+                value: _fullWidth,
+                onChanged: (val) => setState(() => _fullWidth = val),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
                 ),
-                BlikButton(
-                  text: 'Zapłać z',
-                  onPressed: () => _handlePayPress('BLIK'),
+                child: Row(
+                  children: <Widget>[
+                    Text('Height: ${_height.toStringAsFixed(0)} dp'),
+                    Expanded(
+                      child: Slider(
+                        min: 36.0,
+                        max: 64.0,
+                        divisions: 7,
+                        value: _height,
+                        onChanged: (val) => setState(() => _height = val),
+                      ),
+                    ),
+                  ],
                 ),
-                IdealButton(
-                  text: 'Betaal met',
-                  onPressed: () => _handlePayPress('iDEAL'),
-                ),
-                BancontactButton(
-                  text: 'Betaal met',
-                  onPressed: () => _handlePayPress('Bancontact'),
-                ),
-                BizumButton(
-                  text: 'Pagar con',
-                  onPressed: () => _handlePayPress('Bizum'),
-                ),
-                VippsButton(
-                  text: 'Betal med',
-                  onPressed: () => _handlePayPress('Vipps'),
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -230,119 +330,6 @@ class _EuropeanChampionsShowcasePageState
             ),
           );
         }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildInteractivePlayground() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.tune, color: Color(0xFF003399)),
-                const SizedBox(width: 8),
-                Text(
-                  '${_selectedChampion.title} Playground',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Customize parameters in real-time for ${_selectedChampion.title} (${_selectedChampion.country}).',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 24),
-
-            // Live Preview
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-              decoration: BoxDecoration(
-                color: _resolvePreviewBackground(),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Center(child: _buildSelectedButton()),
-            ),
-            const SizedBox(height: 24),
-
-            // Specific options for selected champion
-            ..._buildChampionControls(),
-
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 16),
-
-            // Common Controls
-            Text(
-              'Common Controls',
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            _buildDropdown<PayButtonVariant>(
-              label: 'Variant',
-              value: _variant,
-              items: PayButtonVariant.values,
-              onChanged: (v) => setState(() => _variant = v!),
-            ),
-            const SizedBox(height: 8),
-            _buildDropdown<PayButtonTextPosition>(
-              label: 'Text Pos',
-              value: _textPosition,
-              items: PayButtonTextPosition.values,
-              onChanged: (p) => setState(() => _textPosition = p!),
-            ),
-            const SizedBox(height: 12),
-            SwitchListTile(
-              title: const Text('Is Loading State'),
-              subtitle: const Text('Shows indeterminate progress indicator'),
-              value: _isLoading,
-              onChanged: (val) => setState(() => _isLoading = val),
-            ),
-            SwitchListTile(
-              title: const Text('Enabled State'),
-              subtitle: const Text('Toggles button interactivity and opacity'),
-              value: _enabled,
-              onChanged: (val) => setState(() => _enabled = val),
-            ),
-            SwitchListTile(
-              title: const Text('Full Width'),
-              subtitle: const Text(
-                'Expands button to fill available horizontal space',
-              ),
-              value: _fullWidth,
-              onChanged: (val) => setState(() => _fullWidth = val),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 8.0,
-              ),
-              child: Row(
-                children: [
-                  Text('Height: ${_height.toStringAsFixed(0)} dp'),
-                  Expanded(
-                    child: Slider(
-                      min: 36.0,
-                      max: 64.0,
-                      divisions: 7,
-                      value: _height,
-                      onChanged: (val) => setState(() => _height = val),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -482,7 +469,7 @@ class _EuropeanChampionsShowcasePageState
   List<Widget> _buildChampionControls() {
     switch (_selectedChampion) {
       case RegionalChampion.wero:
-        return [
+        return <Widget>[
           _buildDropdown<WeroColor>(
             label: 'Color Palette',
             value: _weroColor,
@@ -505,7 +492,7 @@ class _EuropeanChampionsShowcasePageState
         ];
 
       case RegionalChampion.twint:
-        return [
+        return <Widget>[
           _buildDropdown<TwintColor>(
             label: 'Color Palette',
             value: _twintColor,
@@ -528,7 +515,7 @@ class _EuropeanChampionsShowcasePageState
         ];
 
       case RegionalChampion.ideal:
-        return [
+        return <Widget>[
           _buildDropdown<IdealColor>(
             label: 'Color Palette',
             value: _idealColor,
@@ -551,7 +538,7 @@ class _EuropeanChampionsShowcasePageState
         ];
 
       case RegionalChampion.blik:
-        return [
+        return <Widget>[
           _buildDropdown<BlikColor>(
             label: 'Color Palette',
             value: _blikColor,
@@ -574,7 +561,7 @@ class _EuropeanChampionsShowcasePageState
         ];
 
       case RegionalChampion.bancontact:
-        return [
+        return <Widget>[
           _buildDropdown<BancontactColor>(
             label: 'Color Palette',
             value: _bancontactColor,
@@ -597,7 +584,7 @@ class _EuropeanChampionsShowcasePageState
         ];
 
       case RegionalChampion.bizum:
-        return [
+        return <Widget>[
           _buildDropdown<BizumColor>(
             label: 'Color Palette',
             value: _bizumColor,
@@ -620,7 +607,7 @@ class _EuropeanChampionsShowcasePageState
         ];
 
       case RegionalChampion.vipps:
-        return [
+        return <Widget>[
           _buildDropdown<VippsColor>(
             label: 'Color Palette',
             value: _vippsColor,
@@ -650,7 +637,7 @@ class _EuropeanChampionsShowcasePageState
     ValueChanged<String?> onChanged,
   ) {
     return Row(
-      children: [
+      children: <Widget>[
         SizedBox(
           width: 140,
           child: Text(
@@ -679,7 +666,7 @@ class _EuropeanChampionsShowcasePageState
     required ValueChanged<T?> onChanged,
   }) {
     return Row(
-      children: [
+      children: <Widget>[
         SizedBox(
           width: 140,
           child: Text(
@@ -702,207 +689,49 @@ class _EuropeanChampionsShowcasePageState
       ],
     );
   }
+}
 
-  Widget _buildGallerySection() {
+/// Visual matrix for every regional champion across its colors and shapes.
+class EuropeanGallerySection extends StatelessWidget {
+  /// Creates the champion gallery section.
+  const EuropeanGallerySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '${_selectedChampion.title} Gallery',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Visual matrix across available styles and shapes.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-        const SizedBox(height: 16),
-        _buildChampionGallery(),
+      children: <Widget>[
+        for (final RegionalChampion champion
+            in RegionalChampion.values) ...<Widget>[
+          if (champion != RegionalChampion.values.first)
+            const SizedBox(height: 32),
+          ShowcaseSectionHeader(
+            title: '${champion.title} Gallery',
+            description: 'Visual matrix across available styles and shapes.',
+          ),
+          const SizedBox(height: 16),
+          _buildChampionGallery(champion),
+        ],
       ],
     );
   }
 
-  Widget _buildSmallAndMediumSection() {
-    Widget mediumBtn;
-    Widget compactBtn;
-    switch (_selectedChampion) {
-      case RegionalChampion.wero:
-        mediumBtn = WeroButton(
-          onPressed: () => _handlePayPress('Wero Medium'),
-          variant: PayButtonVariant.medium,
-          width: 140,
-        );
-        compactBtn = WeroButton(
-          onPressed: () => _handlePayPress('Wero Compact'),
-          variant: PayButtonVariant.compact,
-          width: 52,
-        );
-        break;
-      case RegionalChampion.twint:
-        mediumBtn = TwintButton(
-          onPressed: () => _handlePayPress('TWINT Medium'),
-          variant: PayButtonVariant.medium,
-          width: 140,
-        );
-        compactBtn = TwintButton(
-          onPressed: () => _handlePayPress('TWINT Compact'),
-          variant: PayButtonVariant.compact,
-          width: 52,
-        );
-        break;
-      case RegionalChampion.ideal:
-        mediumBtn = IdealButton(
-          onPressed: () => _handlePayPress('iDEAL Medium'),
-          variant: PayButtonVariant.medium,
-          width: 140,
-        );
-        compactBtn = IdealButton(
-          onPressed: () => _handlePayPress('iDEAL Compact'),
-          variant: PayButtonVariant.compact,
-          width: 52,
-        );
-        break;
-      case RegionalChampion.blik:
-        mediumBtn = BlikButton(
-          onPressed: () => _handlePayPress('BLIK Medium'),
-          variant: PayButtonVariant.medium,
-          width: 140,
-        );
-        compactBtn = BlikButton(
-          onPressed: () => _handlePayPress('BLIK Compact'),
-          variant: PayButtonVariant.compact,
-          width: 52,
-        );
-        break;
-      case RegionalChampion.bancontact:
-        mediumBtn = BancontactButton(
-          onPressed: () => _handlePayPress('Bancontact Medium'),
-          variant: PayButtonVariant.medium,
-          width: 140,
-        );
-        compactBtn = BancontactButton(
-          onPressed: () => _handlePayPress('Bancontact Compact'),
-          variant: PayButtonVariant.compact,
-          width: 52,
-        );
-        break;
-      case RegionalChampion.bizum:
-        mediumBtn = BizumButton(
-          onPressed: () => _handlePayPress('Bizum Medium'),
-          variant: PayButtonVariant.medium,
-          width: 140,
-        );
-        compactBtn = BizumButton(
-          onPressed: () => _handlePayPress('Bizum Compact'),
-          variant: PayButtonVariant.compact,
-          width: 52,
-        );
-        break;
-      case RegionalChampion.vipps:
-        mediumBtn = VippsButton(
-          onPressed: () => _handlePayPress('Vipps Medium'),
-          variant: PayButtonVariant.medium,
-          width: 140,
-        );
-        compactBtn = VippsButton(
-          onPressed: () => _handlePayPress('Vipps Compact'),
-          variant: PayButtonVariant.compact,
-          width: 52,
-        );
-        break;
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Small & Medium Size Variants',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Compact icon and medium size variations for ${_selectedChampion.title}.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.shade300),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${_selectedChampion.title.toUpperCase()} VARIANTS',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  color: Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 24,
-                runSpacing: 12,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Medium (Wordmark)',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 4),
-                      mediumBtn,
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Small / Compact (Icon)',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 4),
-                      compactBtn,
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildChampionGallery() {
-    switch (_selectedChampion) {
+  Widget _buildChampionGallery(RegionalChampion champion) {
+    switch (champion) {
       case RegionalChampion.wero:
         return Column(
-          children: [
-            for (final color in WeroColor.values)
+          children: <Widget>[
+            for (final WeroColor color in WeroColor.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: color == WeroColor.black
-                        ? const Color(0xFF1E293B)
-                        : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
+                child: ShowcaseTile(
+                  background: color == WeroColor.black
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFF8FAFC),
                   child: Wrap(
                     spacing: 12,
                     runSpacing: 12,
-                    children: [
+                    children: <Widget>[
                       WeroButton(
                         color: color,
                         shape: WeroShape.rounded,
@@ -925,23 +754,18 @@ class _EuropeanChampionsShowcasePageState
 
       case RegionalChampion.twint:
         return Column(
-          children: [
-            for (final color in TwintColor.values)
+          children: <Widget>[
+            for (final TwintColor color in TwintColor.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: color == TwintColor.white
-                        ? const Color(0xFF1E293B)
-                        : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
+                child: ShowcaseTile(
+                  background: color == TwintColor.white
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFF8FAFC),
                   child: Wrap(
                     spacing: 12,
                     runSpacing: 12,
-                    children: [
+                    children: <Widget>[
                       TwintButton(
                         color: color,
                         shape: TwintShape.rounded,
@@ -964,21 +788,16 @@ class _EuropeanChampionsShowcasePageState
 
       case RegionalChampion.ideal:
         return Column(
-          children: [
-            for (final color in IdealColor.values)
+          children: <Widget>[
+            for (final IdealColor color in IdealColor.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
+                child: ShowcaseTile(
+                  background: const Color(0xFFF8FAFC),
                   child: Wrap(
                     spacing: 12,
                     runSpacing: 12,
-                    children: [
+                    children: <Widget>[
                       IdealButton(
                         color: color,
                         shape: IdealShape.rounded,
@@ -1001,23 +820,18 @@ class _EuropeanChampionsShowcasePageState
 
       case RegionalChampion.blik:
         return Column(
-          children: [
-            for (final color in BlikColor.values)
+          children: <Widget>[
+            for (final BlikColor color in BlikColor.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: color == BlikColor.white
-                        ? const Color(0xFF1E293B)
-                        : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
+                child: ShowcaseTile(
+                  background: color == BlikColor.white
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFF8FAFC),
                   child: Wrap(
                     spacing: 12,
                     runSpacing: 12,
-                    children: [
+                    children: <Widget>[
                       BlikButton(
                         color: color,
                         shape: BlikShape.rounded,
@@ -1040,23 +854,18 @@ class _EuropeanChampionsShowcasePageState
 
       case RegionalChampion.bancontact:
         return Column(
-          children: [
-            for (final color in BancontactColor.values)
+          children: <Widget>[
+            for (final BancontactColor color in BancontactColor.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: color == BancontactColor.white
-                        ? const Color(0xFFF8FAFC)
-                        : const Color(0xFF1E293B),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
+                child: ShowcaseTile(
+                  background: color == BancontactColor.white
+                      ? const Color(0xFFF8FAFC)
+                      : const Color(0xFF1E293B),
                   child: Wrap(
                     spacing: 12,
                     runSpacing: 12,
-                    children: [
+                    children: <Widget>[
                       BancontactButton(
                         color: color,
                         shape: BancontactShape.rounded,
@@ -1079,21 +888,16 @@ class _EuropeanChampionsShowcasePageState
 
       case RegionalChampion.bizum:
         return Column(
-          children: [
-            for (final color in BizumColor.values)
+          children: <Widget>[
+            for (final BizumColor color in BizumColor.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
+                child: ShowcaseTile(
+                  background: const Color(0xFFF8FAFC),
                   child: Wrap(
                     spacing: 12,
                     runSpacing: 12,
-                    children: [
+                    children: <Widget>[
                       BizumButton(
                         color: color,
                         shape: BizumShape.rounded,
@@ -1116,23 +920,18 @@ class _EuropeanChampionsShowcasePageState
 
       case RegionalChampion.vipps:
         return Column(
-          children: [
-            for (final color in VippsColor.values)
+          children: <Widget>[
+            for (final VippsColor color in VippsColor.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: color == VippsColor.white
-                        ? const Color(0xFF1E293B)
-                        : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
+                child: ShowcaseTile(
+                  background: color == VippsColor.white
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFF8FAFC),
                   child: Wrap(
                     spacing: 12,
                     runSpacing: 12,
-                    children: [
+                    children: <Widget>[
                       VippsButton(
                         color: color,
                         shape: VippsShape.rounded,
@@ -1153,5 +952,164 @@ class _EuropeanChampionsShowcasePageState
           ],
         );
     }
+  }
+}
+
+/// Small and medium size variants for every regional champion.
+class EuropeanSizeGallerySection extends StatelessWidget {
+  /// Creates the size gallery section.
+  const EuropeanSizeGallerySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (final RegionalChampion champion
+            in RegionalChampion.values) ...<Widget>[
+          if (champion != RegionalChampion.values.first)
+            const SizedBox(height: 32),
+          ShowcaseSectionHeader(
+            title: 'Small & Medium Size Variants',
+            description:
+                'Compact icon and medium size variations for '
+                '${champion.title}.',
+          ),
+          const SizedBox(height: 16),
+          _buildSizeTile(context, champion),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSizeTile(BuildContext context, RegionalChampion champion) {
+    void handlePress(String name) => ShowcaseFeedback.show(
+      context,
+      '$name payment action triggered!',
+      background: const Color(0xFF1E293B),
+    );
+
+    Widget mediumBtn;
+    Widget compactBtn;
+    switch (champion) {
+      case RegionalChampion.wero:
+        mediumBtn = WeroButton(
+          onPressed: () => handlePress('Wero Medium'),
+          variant: PayButtonVariant.medium,
+          width: 140,
+        );
+        compactBtn = WeroButton(
+          onPressed: () => handlePress('Wero Compact'),
+          variant: PayButtonVariant.compact,
+          width: 52,
+        );
+        break;
+      case RegionalChampion.twint:
+        mediumBtn = TwintButton(
+          onPressed: () => handlePress('TWINT Medium'),
+          variant: PayButtonVariant.medium,
+          width: 140,
+        );
+        compactBtn = TwintButton(
+          onPressed: () => handlePress('TWINT Compact'),
+          variant: PayButtonVariant.compact,
+          width: 52,
+        );
+        break;
+      case RegionalChampion.ideal:
+        mediumBtn = IdealButton(
+          onPressed: () => handlePress('iDEAL Medium'),
+          variant: PayButtonVariant.medium,
+          width: 140,
+        );
+        compactBtn = IdealButton(
+          onPressed: () => handlePress('iDEAL Compact'),
+          variant: PayButtonVariant.compact,
+          width: 52,
+        );
+        break;
+      case RegionalChampion.blik:
+        mediumBtn = BlikButton(
+          onPressed: () => handlePress('BLIK Medium'),
+          variant: PayButtonVariant.medium,
+          width: 140,
+        );
+        compactBtn = BlikButton(
+          onPressed: () => handlePress('BLIK Compact'),
+          variant: PayButtonVariant.compact,
+          width: 52,
+        );
+        break;
+      case RegionalChampion.bancontact:
+        mediumBtn = BancontactButton(
+          onPressed: () => handlePress('Bancontact Medium'),
+          variant: PayButtonVariant.medium,
+          width: 140,
+        );
+        compactBtn = BancontactButton(
+          onPressed: () => handlePress('Bancontact Compact'),
+          variant: PayButtonVariant.compact,
+          width: 52,
+        );
+        break;
+      case RegionalChampion.bizum:
+        mediumBtn = BizumButton(
+          onPressed: () => handlePress('Bizum Medium'),
+          variant: PayButtonVariant.medium,
+          width: 140,
+        );
+        compactBtn = BizumButton(
+          onPressed: () => handlePress('Bizum Compact'),
+          variant: PayButtonVariant.compact,
+          width: 52,
+        );
+        break;
+      case RegionalChampion.vipps:
+        mediumBtn = VippsButton(
+          onPressed: () => handlePress('Vipps Medium'),
+          variant: PayButtonVariant.medium,
+          width: 140,
+        );
+        compactBtn = VippsButton(
+          onPressed: () => handlePress('Vipps Compact'),
+          variant: PayButtonVariant.compact,
+          width: 52,
+        );
+        break;
+    }
+
+    return ShowcaseTile(
+      background: const Color(0xFFF8FAFC),
+      label: '${champion.title.toUpperCase()} VARIANTS',
+      child: Wrap(
+        spacing: 24,
+        runSpacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text(
+                'Medium (Wordmark)',
+                style: TextStyle(fontSize: 11, color: Colors.grey),
+              ),
+              const SizedBox(height: 4),
+              mediumBtn,
+            ],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text(
+                'Small / Compact (Icon)',
+                style: TextStyle(fontSize: 11, color: Colors.grey),
+              ),
+              const SizedBox(height: 4),
+              compactBtn,
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

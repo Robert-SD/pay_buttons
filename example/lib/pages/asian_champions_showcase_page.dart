@@ -1,92 +1,58 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pay_buttons/pay_buttons.dart';
 
+import '../showcase/showcase_controls.dart';
+import '../showcase/showcase_feedback.dart';
+import '../showcase/showcase_page.dart';
+import '../showcase/showcase_section.dart';
+
+/// Asian market payment brands covered by the showcase.
 enum AsianChampion {
-  alipay('Alipay', 'China 🇨🇳 / Global'),
-  wechatPay('WeChat Pay', 'China 🇨🇳 / Global'),
-  paynow('PayNow', 'Singapore 🇸🇬'),
-  promptpay('PromptPay', 'Thailand 🇹🇭'),
-  upi('UPI', 'India 🇮🇳');
+  alipay('Alipay', 'China / Global'),
+  wechatPay('WeChat Pay', 'China / Global'),
+  paynow('PayNow', 'Singapore'),
+  promptpay('PromptPay', 'Thailand'),
+  upi('UPI', 'India');
 
   const AsianChampion(this.title, this.country);
+
+  /// Display name of the brand.
   final String title;
+
+  /// Primary market label.
   final String country;
 }
 
-class AsianChampionsShowcasePage extends StatefulWidget {
-  const AsianChampionsShowcasePage({
-    super.key,
-    this.initialChampion = AsianChampion.alipay,
-  });
-
-  final AsianChampion initialChampion;
-
-  @override
-  State<AsianChampionsShowcasePage> createState() =>
-      _AsianChampionsShowcasePageState();
-}
-
-class _AsianChampionsShowcasePageState
-    extends State<AsianChampionsShowcasePage> {
-  late AsianChampion _selectedChampion = widget.initialChampion;
-
-  // Shared Playground State
-  PayButtonVariant _variant = PayButtonVariant.responsive;
-  PayButtonTextPosition _textPosition = PayButtonTextPosition.leading;
-  bool _isLoading = false;
-  bool _enabled = true;
-  bool _fullWidth = false;
-  double _height = 48.0;
-
-  // Alipay state
-  AlipayColor _alipayColor = AlipayColor.blue;
-  AlipayShape _alipayShape = AlipayShape.rounded;
-  String? _alipayText = 'Pay with';
-
-  // WeChat Pay state
-  WeChatPayColor _wechatPayColor = WeChatPayColor.green;
-  WeChatPayShape _wechatPayShape = WeChatPayShape.rounded;
-  String? _wechatPayText = 'Pay with';
-
-  // PayNow state
-  PayNowColor _paynowColor = PayNowColor.purple;
-  PayNowShape _paynowShape = PayNowShape.rounded;
-  String? _paynowText = 'Pay with';
-
-  // PromptPay state
-  PromptPayColor _promptpayColor = PromptPayColor.blue;
-  PromptPayShape _promptpayShape = PromptPayShape.rounded;
-  String? _promptpayText = 'Pay with';
-
-  // UPI state
-  UpiColor _upiColor = UpiColor.white;
-  UpiShape _upiShape = UpiShape.rounded;
-  String? _upiText = 'Pay with';
+/// Asian champions (Alipay, WeChat Pay, PayNow, PromptPay, UPI) showcase route.
+class AsianChampionsShowcasePage extends StatelessWidget {
+  /// Creates the Asian champions showcase page.
+  const AsianChampionsShowcasePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Asian Champions'),
-        backgroundColor: const Color(0xFFC41230),
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(24.0),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 24),
-          _buildChampionSelector(),
-          const SizedBox(height: 24),
-          _buildInteractivePlayground(),
-          const SizedBox(height: 36),
-          _buildAllChampionsOverview(),
-        ],
-      ),
+    return const ShowcasePage(
+      title: 'Asian Champions',
+      padding: EdgeInsets.all(24),
+      appBarBackground: Color(0xFFC41230),
+      appBarForeground: Colors.white,
+      sections: <Widget>[
+        AsianChampionsHeaderSection(),
+        SizedBox(height: 24),
+        AsianChampionsPlaygroundSection(),
+        SizedBox(height: 36),
+        AsianChampionsOverviewSection(),
+      ],
     );
   }
+}
 
-  Widget _buildHeader() {
+/// Branded banner introducing the Asian market stack.
+class AsianChampionsHeaderSection extends StatelessWidget {
+  /// Creates the header banner section.
+  const AsianChampionsHeaderSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -97,7 +63,7 @@ class _AsianChampionsShowcasePageState
         ),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
           Container(
             width: 48,
             height: 48,
@@ -120,7 +86,7 @@ class _AsianChampionsShowcasePageState
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 Text(
                   'Asian Market Leaders',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -130,7 +96,8 @@ class _AsianChampionsShowcasePageState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Vector typography and styling for Alipay, WeChat Pay, PayNow, and PromptPay.',
+                  'Vector typography and styling for Alipay, WeChat Pay, '
+                  'PayNow, and PromptPay.',
                   style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
                 ),
               ],
@@ -140,20 +107,66 @@ class _AsianChampionsShowcasePageState
       ),
     );
   }
+}
+
+/// Live playground for the selected Asian champion plus its brand picker.
+class AsianChampionsPlaygroundSection extends StatefulWidget {
+  /// Creates the playground section.
+  const AsianChampionsPlaygroundSection({super.key});
+
+  @override
+  State<AsianChampionsPlaygroundSection> createState() =>
+      _AsianChampionsPlaygroundSectionState();
+}
+
+class _AsianChampionsPlaygroundSectionState
+    extends State<AsianChampionsPlaygroundSection> {
+  AsianChampion _selectedChampion = AsianChampion.alipay;
+
+  PayButtonVariant _variant = PayButtonVariant.responsive;
+  PayButtonTextPosition _textPosition = PayButtonTextPosition.leading;
+  bool _isLoading = false;
+  bool _enabled = true;
+  bool _fullWidth = false;
+  double _height = 48.0;
+
+  AlipayColor _alipayColor = AlipayColor.blue;
+  AlipayShape _alipayShape = AlipayShape.rounded;
+  String? _alipayText = 'Pay with';
+
+  WeChatPayColor _wechatPayColor = WeChatPayColor.green;
+  WeChatPayShape _wechatPayShape = WeChatPayShape.rounded;
+  String? _wechatPayText = 'Pay with';
+
+  PayNowColor _paynowColor = PayNowColor.purple;
+  PayNowShape _paynowShape = PayNowShape.rounded;
+  String? _paynowText = 'Pay with';
+
+  PromptPayColor _promptpayColor = PromptPayColor.blue;
+  PromptPayShape _promptpayShape = PromptPayShape.rounded;
+  String? _promptpayText = 'Pay with';
+
+  UpiColor _upiColor = UpiColor.white;
+  UpiShape _upiShape = UpiShape.rounded;
+  String? _upiText = 'Pay with';
+
+  void _handlePayPress(String name) {
+    ShowcaseFeedback.show(context, '$name button pressed!');
+  }
 
   Widget _buildChampionSelector() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: AsianChampion.values.map((champ) {
-          final isSelected = champ == _selectedChampion;
+        children: AsianChampion.values.map((AsianChampion champ) {
+          final bool isSelected = champ == _selectedChampion;
           return Padding(
             padding: const EdgeInsets.only(right: 8.0),
             child: ChoiceChip(
               label: Text('${champ.title} (${champ.country})'),
               selected: isSelected,
               selectedColor: const Color(0xFFC41230).withValues(alpha: 0.2),
-              onSelected: (selected) {
+              onSelected: (bool selected) {
                 if (selected) {
                   setState(() => _selectedChampion = champ);
                 }
@@ -161,64 +174,6 @@ class _AsianChampionsShowcasePageState
             ),
           );
         }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildInteractivePlayground() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.tune, color: Color(0xFFC41230)),
-                const SizedBox(width: 8),
-                Text(
-                  '${_selectedChampion.title} Playground',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Customize parameters in real-time for ${_selectedChampion.title} (${_selectedChampion.country}).',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 24),
-
-            // Live Preview Box
-            Center(
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 36,
-                  horizontal: 20,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: Center(
-                  child: SizedBox(
-                    width: _fullWidth ? double.infinity : null,
-                    child: _buildSelectedButton(),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Controls
-            _buildPlaygroundControls(),
-          ],
-        ),
       ),
     );
   }
@@ -288,10 +243,184 @@ class _AsianChampionsShowcasePageState
     }
   }
 
+  Widget _enumField<T extends Enum>({
+    required String label,
+    required T value,
+    required List<T> items,
+    required ValueChanged<T> onChanged,
+  }) {
+    return DropdownButtonFormField<T>(
+      initialValue: value,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      items: items
+          .map(
+            (T item) =>
+                DropdownMenuItem<T>(value: item, child: Text(item.name)),
+          )
+          .toList(),
+      onChanged: (T? selected) {
+        if (selected != null) onChanged(selected);
+      },
+    );
+  }
+
+  Widget _textField({
+    required String label,
+    required String? value,
+    required ValueChanged<String> onChanged,
+  }) {
+    return TextFormField(
+      initialValue: value,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _buildChampionSpecificControls() {
+    switch (_selectedChampion) {
+      case AsianChampion.alipay:
+        return Column(
+          children: <Widget>[
+            _enumField<AlipayColor>(
+              label: 'Color Theme',
+              value: _alipayColor,
+              items: AlipayColor.values,
+              onChanged: (AlipayColor value) =>
+                  setState(() => _alipayColor = value),
+            ),
+            const SizedBox(height: 12),
+            _enumField<AlipayShape>(
+              label: 'Shape',
+              value: _alipayShape,
+              items: AlipayShape.values,
+              onChanged: (AlipayShape value) =>
+                  setState(() => _alipayShape = value),
+            ),
+            const SizedBox(height: 12),
+            _textField(
+              label: 'Button Text (Empty for Logo-Only)',
+              value: _alipayText,
+              onChanged: (String value) => setState(() => _alipayText = value),
+            ),
+          ],
+        );
+      case AsianChampion.wechatPay:
+        return Column(
+          children: <Widget>[
+            _enumField<WeChatPayColor>(
+              label: 'Color Theme',
+              value: _wechatPayColor,
+              items: WeChatPayColor.values,
+              onChanged: (WeChatPayColor value) =>
+                  setState(() => _wechatPayColor = value),
+            ),
+            const SizedBox(height: 12),
+            _enumField<WeChatPayShape>(
+              label: 'Shape',
+              value: _wechatPayShape,
+              items: WeChatPayShape.values,
+              onChanged: (WeChatPayShape value) =>
+                  setState(() => _wechatPayShape = value),
+            ),
+            const SizedBox(height: 12),
+            _textField(
+              label: 'Button Text (Empty for Logo-Only)',
+              value: _wechatPayText,
+              onChanged: (String value) =>
+                  setState(() => _wechatPayText = value),
+            ),
+          ],
+        );
+      case AsianChampion.paynow:
+        return Column(
+          children: <Widget>[
+            _enumField<PayNowColor>(
+              label: 'Color Theme',
+              value: _paynowColor,
+              items: PayNowColor.values,
+              onChanged: (PayNowColor value) =>
+                  setState(() => _paynowColor = value),
+            ),
+            const SizedBox(height: 12),
+            _enumField<PayNowShape>(
+              label: 'Shape',
+              value: _paynowShape,
+              items: PayNowShape.values,
+              onChanged: (PayNowShape value) =>
+                  setState(() => _paynowShape = value),
+            ),
+            const SizedBox(height: 12),
+            _textField(
+              label: 'Button Text (Empty for Logo-Only)',
+              value: _paynowText,
+              onChanged: (String value) => setState(() => _paynowText = value),
+            ),
+          ],
+        );
+      case AsianChampion.promptpay:
+        return Column(
+          children: <Widget>[
+            _enumField<PromptPayColor>(
+              label: 'Color Theme',
+              value: _promptpayColor,
+              items: PromptPayColor.values,
+              onChanged: (PromptPayColor value) =>
+                  setState(() => _promptpayColor = value),
+            ),
+            const SizedBox(height: 12),
+            _enumField<PromptPayShape>(
+              label: 'Shape',
+              value: _promptpayShape,
+              items: PromptPayShape.values,
+              onChanged: (PromptPayShape value) =>
+                  setState(() => _promptpayShape = value),
+            ),
+            const SizedBox(height: 12),
+            _textField(
+              label: 'Button Text (Empty for Logo-Only)',
+              value: _promptpayText,
+              onChanged: (String value) =>
+                  setState(() => _promptpayText = value),
+            ),
+          ],
+        );
+      case AsianChampion.upi:
+        return Column(
+          children: <Widget>[
+            _enumField<UpiColor>(
+              label: 'Color',
+              value: _upiColor,
+              items: UpiColor.values,
+              onChanged: (UpiColor value) => setState(() => _upiColor = value),
+            ),
+            const SizedBox(height: 12),
+            _enumField<UpiShape>(
+              label: 'Shape',
+              value: _upiShape,
+              items: UpiShape.values,
+              onChanged: (UpiShape value) => setState(() => _upiShape = value),
+            ),
+            const SizedBox(height: 12),
+            _textField(
+              label: 'Button Text (Empty for Logo-Only)',
+              value: _upiText,
+              onChanged: (String value) => setState(() => _upiText = value),
+            ),
+          ],
+        );
+    }
+  }
+
   Widget _buildPlaygroundControls() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         const Divider(),
         const SizedBox(height: 12),
         const Text(
@@ -308,338 +437,137 @@ class _AsianChampionsShowcasePageState
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         const SizedBox(height: 12),
-
-        // Variant selector
-        DropdownButtonFormField<PayButtonVariant>(
-          initialValue: _variant,
-          decoration: const InputDecoration(
-            labelText: 'Variant',
-            border: OutlineInputBorder(),
-          ),
-          items: PayButtonVariant.values.map((v) {
-            return DropdownMenuItem(value: v, child: Text(v.name));
-          }).toList(),
-          onChanged: (val) {
-            if (val != null) setState(() => _variant = val);
-          },
+        _enumField<PayButtonVariant>(
+          label: 'Variant',
+          value: _variant,
+          items: PayButtonVariant.values,
+          onChanged: (PayButtonVariant value) =>
+              setState(() => _variant = value),
         ),
         const SizedBox(height: 12),
-
-        // Text Position selector
-        DropdownButtonFormField<PayButtonTextPosition>(
-          initialValue: _textPosition,
-          decoration: const InputDecoration(
-            labelText: 'Text Position',
-            border: OutlineInputBorder(),
-          ),
-          items: PayButtonTextPosition.values.map((pos) {
-            return DropdownMenuItem(value: pos, child: Text(pos.name));
-          }).toList(),
-          onChanged: (val) {
-            if (val != null) setState(() => _textPosition = val);
-          },
+        _enumField<PayButtonTextPosition>(
+          label: 'Text Position',
+          value: _textPosition,
+          items: PayButtonTextPosition.values,
+          onChanged: (PayButtonTextPosition value) =>
+              setState(() => _textPosition = value),
         ),
-
         const SizedBox(height: 16),
-
-        // Sliders & Toggles
-        Text('Height: ${_height.toStringAsFixed(0)} dp'),
-        Slider(
+        ShowcaseSlider(
+          label: 'Height:',
           value: _height,
           min: 36,
           max: 64,
           divisions: 28,
-          onChanged: (val) => setState(() => _height = val),
+          onChanged: (double value) => setState(() => _height = value),
         ),
-
         SwitchListTile(
           title: const Text('Full Width'),
           value: _fullWidth,
-          onChanged: (val) => setState(() => _fullWidth = val),
+          onChanged: (bool value) => setState(() => _fullWidth = value),
         ),
         SwitchListTile(
           title: const Text('Loading Indicator'),
           value: _isLoading,
-          onChanged: (val) => setState(() => _isLoading = val),
+          onChanged: (bool value) => setState(() => _isLoading = value),
         ),
         SwitchListTile(
           title: const Text('Enabled'),
           value: _enabled,
-          onChanged: (val) => setState(() => _enabled = val),
+          onChanged: (bool value) => setState(() => _enabled = value),
         ),
       ],
     );
   }
 
-  Widget _buildChampionSpecificControls() {
-    switch (_selectedChampion) {
-      case AsianChampion.alipay:
-        return Column(
-          children: [
-            DropdownButtonFormField<AlipayColor>(
-              initialValue: _alipayColor,
-              decoration: const InputDecoration(
-                labelText: 'Color Theme',
-                border: OutlineInputBorder(),
-              ),
-              items: AlipayColor.values.map((c) {
-                return DropdownMenuItem(value: c, child: Text(c.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _alipayColor = val);
-              },
+  Widget _buildPlaygroundCard() {
+    return ShowcaseSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ShowcaseSectionHeader(
+            title: '${_selectedChampion.title} Playground',
+            icon: Icons.tune,
+            iconColor: const Color(0xFFC41230),
+            description:
+                'Customize parameters in real-time for '
+                '${_selectedChampion.title} (${_selectedChampion.country}).',
+          ),
+          const SizedBox(height: 24),
+          ShowcasePreview(
+            background: Colors.grey.shade50,
+            child: SizedBox(
+              width: _fullWidth ? double.infinity : null,
+              child: _buildSelectedButton(),
             ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<AlipayShape>(
-              initialValue: _alipayShape,
-              decoration: const InputDecoration(
-                labelText: 'Shape',
-                border: OutlineInputBorder(),
-              ),
-              items: AlipayShape.values.map((s) {
-                return DropdownMenuItem(value: s, child: Text(s.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _alipayShape = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              initialValue: _alipayText,
-              decoration: const InputDecoration(
-                labelText: 'Button Text (Empty for Logo-Only)',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (val) => setState(() => _alipayText = val),
-            ),
-          ],
-        );
-      case AsianChampion.wechatPay:
-        return Column(
-          children: [
-            DropdownButtonFormField<WeChatPayColor>(
-              initialValue: _wechatPayColor,
-              decoration: const InputDecoration(
-                labelText: 'Color Theme',
-                border: OutlineInputBorder(),
-              ),
-              items: WeChatPayColor.values.map((c) {
-                return DropdownMenuItem(value: c, child: Text(c.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _wechatPayColor = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<WeChatPayShape>(
-              initialValue: _wechatPayShape,
-              decoration: const InputDecoration(
-                labelText: 'Shape',
-                border: OutlineInputBorder(),
-              ),
-              items: WeChatPayShape.values.map((s) {
-                return DropdownMenuItem(value: s, child: Text(s.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _wechatPayShape = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              initialValue: _wechatPayText,
-              decoration: const InputDecoration(
-                labelText: 'Button Text (Empty for Logo-Only)',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (val) => setState(() => _wechatPayText = val),
-            ),
-          ],
-        );
-      case AsianChampion.paynow:
-        return Column(
-          children: [
-            DropdownButtonFormField<PayNowColor>(
-              initialValue: _paynowColor,
-              decoration: const InputDecoration(
-                labelText: 'Color Theme',
-                border: OutlineInputBorder(),
-              ),
-              items: PayNowColor.values.map((c) {
-                return DropdownMenuItem(value: c, child: Text(c.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _paynowColor = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<PayNowShape>(
-              initialValue: _paynowShape,
-              decoration: const InputDecoration(
-                labelText: 'Shape',
-                border: OutlineInputBorder(),
-              ),
-              items: PayNowShape.values.map((s) {
-                return DropdownMenuItem(value: s, child: Text(s.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _paynowShape = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              initialValue: _paynowText,
-              decoration: const InputDecoration(
-                labelText: 'Button Text (Empty for Logo-Only)',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (val) => setState(() => _paynowText = val),
-            ),
-          ],
-        );
-      case AsianChampion.promptpay:
-        return Column(
-          children: [
-            DropdownButtonFormField<PromptPayColor>(
-              initialValue: _promptpayColor,
-              decoration: const InputDecoration(
-                labelText: 'Color Theme',
-                border: OutlineInputBorder(),
-              ),
-              items: PromptPayColor.values.map((c) {
-                return DropdownMenuItem(value: c, child: Text(c.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _promptpayColor = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<PromptPayShape>(
-              initialValue: _promptpayShape,
-              decoration: const InputDecoration(
-                labelText: 'Shape',
-                border: OutlineInputBorder(),
-              ),
-              items: PromptPayShape.values.map((s) {
-                return DropdownMenuItem(value: s, child: Text(s.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _promptpayShape = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              initialValue: _promptpayText,
-              decoration: const InputDecoration(
-                labelText: 'Button Text (Empty for Logo-Only)',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (val) => setState(() => _promptpayText = val),
-            ),
-          ],
-        );
-      case AsianChampion.upi:
-        return Column(
-          children: [
-            DropdownButtonFormField<UpiColor>(
-              initialValue: _upiColor,
-              decoration: const InputDecoration(
-                labelText: 'Color',
-                border: OutlineInputBorder(),
-              ),
-              items: UpiColor.values.map((c) {
-                return DropdownMenuItem(value: c, child: Text(c.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _upiColor = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<UpiShape>(
-              initialValue: _upiShape,
-              decoration: const InputDecoration(
-                labelText: 'Shape',
-                border: OutlineInputBorder(),
-              ),
-              items: UpiShape.values.map((s) {
-                return DropdownMenuItem(value: s, child: Text(s.name));
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _upiShape = val);
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              initialValue: _upiText,
-              decoration: const InputDecoration(
-                labelText: 'Button Text (Empty for Logo-Only)',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (val) => setState(() => _upiText = val),
-            ),
-          ],
-        );
-    }
-  }
-
-  Widget _buildAllChampionsOverview() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Asian Quick Checkout Stack',
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Sample checkout presentation showing Asian market leader payment buttons in a single responsive vertical stack.',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 24),
-            Column(
-              children: [
-                AlipayButton(
-                  text: 'Pay with',
-                  onPressed: () => _handlePayPress('Alipay'),
-                ),
-                const SizedBox(height: 12),
-                WeChatPayButton(
-                  text: 'Pay with',
-                  onPressed: () => _handlePayPress('WeChat Pay'),
-                ),
-                const SizedBox(height: 12),
-                PayNowButton(
-                  text: 'Pay with',
-                  onPressed: () => _handlePayPress('PayNow'),
-                ),
-                const SizedBox(height: 12),
-                PromptPayButton(
-                  text: 'Pay with',
-                  onPressed: () => _handlePayPress('PromptPay'),
-                ),
-                const SizedBox(height: 12),
-                UpiButton(
-                  text: 'Pay with',
-                  onPressed: () => _handlePayPress('UPI'),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 24),
+          _buildPlaygroundControls(),
+        ],
       ),
     );
   }
 
-  void _handlePayPress(String name) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$name button pressed!'),
-        duration: const Duration(seconds: 1),
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _buildChampionSelector(),
+        const SizedBox(height: 24),
+        _buildPlaygroundCard(),
+      ],
+    );
+  }
+}
+
+/// Vertical checkout stack with one default button per Asian brand.
+class AsianChampionsOverviewSection extends StatelessWidget {
+  /// Creates the quick checkout stack section.
+  const AsianChampionsOverviewSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    void handlePress(String name) =>
+        ShowcaseFeedback.show(context, '$name button pressed!');
+
+    return ShowcaseSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const ShowcaseSectionHeader(
+            title: 'Asian Quick Checkout Stack',
+            description:
+                'Sample checkout presentation showing Asian market leader '
+                'payment buttons in a single responsive vertical stack.',
+          ),
+          const SizedBox(height: 24),
+          Column(
+            children: <Widget>[
+              AlipayButton(
+                text: 'Pay with',
+                onPressed: () => handlePress('Alipay'),
+              ),
+              const SizedBox(height: 12),
+              WeChatPayButton(
+                text: 'Pay with',
+                onPressed: () => handlePress('WeChat Pay'),
+              ),
+              const SizedBox(height: 12),
+              PayNowButton(
+                text: 'Pay with',
+                onPressed: () => handlePress('PayNow'),
+              ),
+              const SizedBox(height: 12),
+              PromptPayButton(
+                text: 'Pay with',
+                onPressed: () => handlePress('PromptPay'),
+              ),
+              const SizedBox(height: 12),
+              UpiButton(text: 'Pay with', onPressed: () => handlePress('UPI')),
+            ],
+          ),
+        ],
       ),
     );
   }
